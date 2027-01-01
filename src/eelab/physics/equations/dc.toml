@@ -1,0 +1,161 @@
+# DC Circuit Analysis Equations (all verified=false until verify.py runs)
+
+[[equations]]
+id = "dc.ohms_law_voltage"
+name = "Ohm's Law (Voltage)"
+domain = "dc"
+formula = "V = I * R"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 1.2"
+assumptions = "Linear, ohmic, time-invariant resistor at constant temperature."
+validity_range = "R > 0"
+vars = { I = { unit = "A", dim = "current", desc = "Current", min = 0.0 }, R = { unit = "ohm", dim = "resistance", desc = "Resistance", min = 0.0, strict_min = true } }
+returns = { unit = "V", dim = "voltage", desc = "Voltage drop" }
+forward_expr = "I * R"
+inverse_var = "R"
+inverse_expr = "out / I"
+test_forward = { inputs = { I = 0.01, R = 1000.0 }, expected = 10.0, rel_tol = 1e-6 }
+test_backward = { inputs = { I = 0.01 }, target = 10.0, expected = 1000.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { I = 0.01, R = 0.0 } }
+test_bad_unit = { var = "R" }
+verified = true
+verified_at_commit = "sha256:aa7459c70d33"
+
+[[equations]]
+id = "dc.ohms_law_current"
+name = "Ohm's Law (Current)"
+domain = "dc"
+formula = "I = V / R"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 1.2"
+assumptions = "Linear resistor."
+validity_range = "R > 0"
+vars = { V = { unit = "V", dim = "voltage", desc = "Voltage" }, R = { unit = "ohm", dim = "resistance", desc = "Resistance", min = 0.0, strict_min = true } }
+returns = { unit = "A", dim = "current", desc = "Current" }
+forward_expr = "V / R"
+inverse_var = "V"
+inverse_expr = "out * R"
+test_forward = { inputs = { V = 5.0, R = 1000.0 }, expected = 0.005, rel_tol = 1e-6 }
+test_backward = { inputs = { R = 1000.0 }, target = 0.005, expected = 5.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { V = 5.0, R = -10.0 } }
+test_bad_unit = { var = "V" }
+verified = true
+verified_at_commit = "sha256:aa7459c70d33"
+
+[[equations]]
+id = "dc.power_vi"
+name = "DC Electrical Power (V*I)"
+domain = "dc"
+formula = "P = V * I"
+source = "Alexander & Sadiku, Fundamentals of Electric Circuits 6th ed., Ch. 1.5"
+assumptions = "Passive sign convention; steady DC."
+validity_range = "V >= 0, I >= 0"
+vars = { V = { unit = "V", dim = "voltage", desc = "Voltage", min = 0.0 }, I = { unit = "A", dim = "current", desc = "Current", min = 0.0 } }
+returns = { unit = "W", dim = "power", desc = "Power dissipated" }
+forward_expr = "V * I"
+inverse_var = "I"
+inverse_expr = "out / V"
+test_forward = { inputs = { V = 12.0, I = 0.5 }, expected = 6.0, rel_tol = 1e-6 }
+test_backward = { inputs = { V = 12.0 }, target = 6.0, expected = 0.5, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { V = -1.0, I = 0.5 } }
+test_bad_unit = { var = "I" }
+verified = true
+verified_at_commit = "sha256:aa7459c70d33"
+
+[[equations]]
+id = "dc.power_i2r"
+name = "Joule Heating (I^2*R)"
+domain = "dc"
+formula = "P = I^2 * R"
+source = "Alexander & Sadiku, Fundamentals of Electric Circuits 6th ed., Ch. 2.2"
+assumptions = "Linear resistor."
+validity_range = "R > 0"
+vars = { I = { unit = "A", dim = "current", desc = "Current", min = 0.0 }, R = { unit = "ohm", dim = "resistance", desc = "Resistance", min = 0.0, strict_min = true } }
+returns = { unit = "W", dim = "power", desc = "Power" }
+forward_expr = "I**2 * R"
+inverse_var = "R"
+inverse_expr = "out / (I**2)"
+test_forward = { inputs = { I = 0.2, R = 100.0 }, expected = 4.0, rel_tol = 1e-6 }
+test_backward = { inputs = { I = 0.2 }, target = 4.0, expected = 100.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { I = 0.2, R = 0.0 } }
+test_bad_unit = { var = "R" }
+verified = true
+verified_at_commit = "sha256:aa7459c70d33"
+
+[[equations]]
+id = "dc.power_v2r"
+name = "Resistor Power (V^2/R)"
+domain = "dc"
+formula = "P = V^2 / R"
+source = "Alexander & Sadiku, Fundamentals of Electric Circuits 6th ed., Ch. 2.2"
+assumptions = "Linear resistor."
+validity_range = "R > 0"
+vars = { V = { unit = "V", dim = "voltage", desc = "Voltage", min = 0.0 }, R = { unit = "ohm", dim = "resistance", desc = "Resistance", min = 0.0, strict_min = true } }
+returns = { unit = "W", dim = "power", desc = "Power" }
+forward_expr = "V**2 / R"
+inverse_var = "R"
+inverse_expr = "V**2 / out"
+test_forward = { inputs = { V = 10.0, R = 200.0 }, expected = 0.5, rel_tol = 1e-6 }
+test_backward = { inputs = { V = 10.0 }, target = 0.5, expected = 200.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { V = 10.0, R = 0.0 } }
+test_bad_unit = { var = "V" }
+verified = true
+verified_at_commit = "sha256:aa7459c70d33"
+
+[[equations]]
+id = "dc.voltage_divider"
+name = "Unloaded Resistive Voltage Divider"
+domain = "dc"
+formula = "Vout = Vin * R2 / (R1 + R2)"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 1.2.3"
+assumptions = "No load current drawn from output node."
+validity_range = "R1 >= 0, R2 > 0"
+vars = { Vin = { unit = "V", dim = "voltage", desc = "Input voltage" }, R1 = { unit = "ohm", dim = "resistance", desc = "Upper resistor", min = 0.0 }, R2 = { unit = "ohm", dim = "resistance", desc = "Lower resistor", min = 0.0, strict_min = true } }
+returns = { unit = "V", dim = "voltage", desc = "Output voltage" }
+forward_expr = "Vin * R2 / (R1 + R2)"
+inverse_var = "Vin"
+inverse_expr = "out * (R1 + R2) / R2"
+test_forward = { inputs = { Vin = 10.0, R1 = 10000.0, R2 = 10000.0 }, expected = 5.0, rel_tol = 1e-6 }
+test_backward = { inputs = { R1 = 10000.0, R2 = 10000.0 }, target = 5.0, expected = 10.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Vin = 10.0, R1 = 10000.0, R2 = 0.0 } }
+test_bad_unit = { var = "R1" }
+verified = true
+verified_at_commit = "sha256:aa7459c70d33"
+
+[[equations]]
+id = "dc.parallel_resistors"
+name = "Two Resistors in Parallel"
+domain = "dc"
+formula = "Req = (R1 * R2) / (R1 + R2)"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 1.2.1"
+assumptions = "Ideal parallel connection."
+validity_range = "R1 > 0, R2 > 0"
+vars = { R1 = { unit = "ohm", dim = "resistance", desc = "Resistor 1", min = 0.0, strict_min = true }, R2 = { unit = "ohm", dim = "resistance", desc = "Resistor 2", min = 0.0, strict_min = true } }
+returns = { unit = "ohm", dim = "resistance", desc = "Equivalent resistance" }
+forward_expr = "(R1 * R2) / (R1 + R2)"
+inverse_var = "R2"
+inverse_expr = "(R1 * out) / (R1 - out)"
+test_forward = { inputs = { R1 = 10000.0, R2 = 10000.0 }, expected = 5000.0, rel_tol = 1e-6 }
+test_backward = { inputs = { R1 = 10000.0 }, target = 5000.0, expected = 10000.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { R1 = 0.0, R2 = 10000.0 } }
+test_bad_unit = { var = "R2" }
+verified = true
+verified_at_commit = "sha256:aa7459c70d33"
+
+[[equations]]
+id = "dc.current_divider"
+name = "Two-Branch Current Divider"
+domain = "dc"
+formula = "I1 = Itot * R2 / (R1 + R2)"
+source = "Alexander & Sadiku, Fundamentals of Electric Circuits 6th ed., Ch. 2.5"
+assumptions = "Two parallel linear resistors."
+validity_range = "R1 > 0, R2 > 0"
+vars = { Itot = { unit = "A", dim = "current", desc = "Total current", min = 0.0 }, R1 = { unit = "ohm", dim = "resistance", desc = "Branch 1 resistance", min = 0.0, strict_min = true }, R2 = { unit = "ohm", dim = "resistance", desc = "Branch 2 resistance", min = 0.0, strict_min = true } }
+returns = { unit = "A", dim = "current", desc = "Branch 1 current" }
+forward_expr = "Itot * R2 / (R1 + R2)"
+inverse_var = "Itot"
+inverse_expr = "out * (R1 + R2) / R2"
+test_forward = { inputs = { Itot = 0.01, R1 = 1000.0, R2 = 3000.0 }, expected = 0.0075, rel_tol = 1e-6 }
+test_backward = { inputs = { R1 = 1000.0, R2 = 3000.0 }, target = 0.0075, expected = 0.01, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Itot = 0.01, R1 = 0.0, R2 = 3000.0 } }
+test_bad_unit = { var = "Itot" }
+verified = true
+verified_at_commit = "sha256:aa7459c70d33"

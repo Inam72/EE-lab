@@ -1,0 +1,161 @@
+# BJT & MOSFET Transistor Equations
+
+[[equations]]
+id = "transistors.bjt_ic"
+name = "BJT Collector Current (Active Region)"
+domain = "transistors"
+formula = "Ic = beta * Ib"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 6.2"
+assumptions = "Forward-active region, constant DC beta, ignoring Early effect."
+validity_range = "beta > 0, Ib >= 0"
+vars = { beta = { unit = "1", dim = "dimensionless", desc = "DC current gain", min = 0.0, strict_min = true }, Ib = { unit = "A", dim = "current", desc = "Base current", min = 0.0 } }
+returns = { unit = "A", dim = "current", desc = "Collector current" }
+forward_expr = "beta * Ib"
+inverse_var = "Ib"
+inverse_expr = "out / beta"
+test_forward = { inputs = { beta = 100.0, Ib = 1e-4 }, expected = 0.01, rel_tol = 1e-6 }
+test_backward = { inputs = { beta = 100.0 }, target = 0.01, expected = 1e-4, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { beta = 0.0, Ib = 1e-4 } }
+test_bad_unit = { var = "Ib" }
+verified = true
+verified_at_commit = "sha256:816bba42438c"
+
+[[equations]]
+id = "transistors.bjt_gm"
+name = "BJT Transconductance"
+domain = "transistors"
+formula = "gm = Ic / Vt"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 6.6"
+assumptions = "Small-signal forward-active region."
+validity_range = "Ic >= 0, Vt > 0"
+vars = { Ic = { unit = "A", dim = "current", desc = "DC collector current", min = 0.0 }, Vt = { unit = "V", dim = "voltage", desc = "Thermal voltage", min = 0.0, strict_min = true } }
+returns = { unit = "S", dim = "conductance", desc = "Transconductance" }
+forward_expr = "Ic / Vt"
+inverse_var = "Ic"
+inverse_expr = "out * Vt"
+test_forward = { inputs = { Ic = 0.001, Vt = 0.02585 }, expected = 0.0386847, rel_tol = 1e-5 }
+test_backward = { inputs = { Vt = 0.02585 }, target = 0.0386847, expected = 0.001, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { Ic = 0.001, Vt = 0.0 } }
+test_bad_unit = { var = "Vt" }
+verified = true
+verified_at_commit = "sha256:816bba42438c"
+
+[[equations]]
+id = "transistors.bjt_rpi"
+name = "BJT Small-Signal Input Resistance r_pi"
+domain = "transistors"
+formula = "rpi = beta / gm"
+source = "Razavi, Fundamentals of Microelectronics 2nd ed., Ch. 5.3"
+assumptions = "Hybrid-pi model in forward-active mode."
+validity_range = "beta > 0, gm > 0"
+vars = { beta = { unit = "1", dim = "dimensionless", desc = "Small-signal current gain", min = 0.0, strict_min = true }, gm = { unit = "S", dim = "conductance", desc = "Transconductance", min = 0.0, strict_min = true } }
+returns = { unit = "ohm", dim = "resistance", desc = "Input resistance r_pi" }
+forward_expr = "beta / gm"
+inverse_var = "gm"
+inverse_expr = "beta / out"
+test_forward = { inputs = { beta = 100.0, gm = 0.04 }, expected = 2500.0, rel_tol = 1e-6 }
+test_backward = { inputs = { beta = 100.0 }, target = 2500.0, expected = 0.04, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { beta = 100.0, gm = 0.0 } }
+test_bad_unit = { var = "gm" }
+verified = true
+verified_at_commit = "sha256:816bba42438c"
+
+[[equations]]
+id = "transistors.bjt_ce_gain"
+name = "Common-Emitter Unbypassed Gain Magnitude"
+domain = "transistors"
+formula = "|Av| = Rc / (re + Re)"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 2.2.6"
+assumptions = "Emitter degeneration dominates; beta >> 1."
+validity_range = "Rc > 0, re >= 0, Re >= 0, re+Re > 0"
+vars = { Rc = { unit = "ohm", dim = "resistance", desc = "Collector resistor", min = 0.0, strict_min = true }, re = { unit = "ohm", dim = "resistance", desc = "Intrinsic emitter resistance", min = 0.0 }, Re = { unit = "ohm", dim = "resistance", desc = "Emitter degeneration resistor", min = 0.0, strict_min = true } }
+returns = { unit = "1", dim = "dimensionless", desc = "Midband voltage gain magnitude" }
+forward_expr = "Rc / (re + Re)"
+inverse_var = "Rc"
+inverse_expr = "out * (re + Re)"
+test_forward = { inputs = { Rc = 4700.0, re = 25.0, Re = 445.0 }, expected = 10.0, rel_tol = 1e-6 }
+test_backward = { inputs = { re = 25.0, Re = 445.0 }, target = 10.0, expected = 4700.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Rc = 4700.0, re = 25.0, Re = 0.0 } }
+test_bad_unit = { var = "Rc" }
+verified = true
+verified_at_commit = "sha256:816bba42438c"
+
+[[equations]]
+id = "transistors.bjt_early_ro"
+name = "BJT Output Resistance (Early Effect)"
+domain = "transistors"
+formula = "ro = Va / Ic"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 6.2.5"
+assumptions = "Forward-active region."
+validity_range = "Va > 0, Ic > 0"
+vars = { Va = { unit = "V", dim = "voltage", desc = "Early voltage", min = 0.0, strict_min = true }, Ic = { unit = "A", dim = "current", desc = "Collector current", min = 0.0, strict_min = true } }
+returns = { unit = "ohm", dim = "resistance", desc = "Output resistance" }
+forward_expr = "Va / Ic"
+inverse_var = "Va"
+inverse_expr = "out * Ic"
+test_forward = { inputs = { Va = 100.0, Ic = 0.001 }, expected = 100000.0, rel_tol = 1e-6 }
+test_backward = { inputs = { Ic = 0.001 }, target = 100000.0, expected = 100.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Va = 100.0, Ic = 0.0 } }
+test_bad_unit = { var = "Va" }
+verified = true
+verified_at_commit = "sha256:816bba42438c"
+
+[[equations]]
+id = "transistors.mosfet_triode_rds"
+name = "MOSFET On-Resistance in Deep Triode"
+domain = "transistors"
+formula = "Rds_on = 1 / (k_n * (Vgs - Vth))"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 5.2"
+assumptions = "Vds << Vgs - Vth; k_n = mu_n * Cox * W / L (A/V^2)."
+validity_range = "k_n > 0, Vgs > Vth"
+vars = { k_n = { unit = "1", dim = "dimensionless", desc = "Process transconductance param (A/V^2)", min = 0.0, strict_min = true }, Vgs = { unit = "V", dim = "voltage", desc = "Gate-source voltage", min = 0.0 }, Vth = { unit = "V", dim = "voltage", desc = "Threshold voltage", min = 0.0 } }
+returns = { unit = "ohm", dim = "resistance", desc = "Channel on-resistance" }
+forward_expr = "1 / (k_n * (Vgs - Vth))"
+inverse_var = "Vgs"
+inverse_expr = "Vth + 1 / (k_n * out)"
+test_forward = { inputs = { k_n = 0.1, Vgs = 5.0, Vth = 2.0 }, expected = 3.333333, rel_tol = 1e-5 }
+test_backward = { inputs = { k_n = 0.1, Vth = 2.0 }, target = 3.333333, expected = 5.0, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { k_n = 0.0, Vgs = 5.0, Vth = 2.0 } }
+test_bad_unit = { var = "Vgs" }
+verified = true
+verified_at_commit = "sha256:816bba42438c"
+
+[[equations]]
+id = "transistors.mosfet_sat_id"
+name = "MOSFET Saturation Drain Current"
+domain = "transistors"
+formula = "Id = 0.5 * k_n * (Vgs - Vth)^2"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 5.2"
+assumptions = "Square-law saturation region, ignoring channel-length modulation."
+validity_range = "k_n > 0, Vgs >= Vth"
+vars = { k_n = { unit = "1", dim = "dimensionless", desc = "mu_n*Cox*W/L (A/V^2)", min = 0.0, strict_min = true }, Vgs = { unit = "V", dim = "voltage", desc = "Gate-source voltage", min = 0.0 }, Vth = { unit = "V", dim = "voltage", desc = "Threshold voltage", min = 0.0 } }
+returns = { unit = "A", dim = "current", desc = "Drain current" }
+forward_expr = "0.5 * k_n * (Vgs - Vth)**2"
+inverse_var = "Vgs"
+inverse_expr = "Vth + sqrt(2 * out / k_n)"
+test_forward = { inputs = { k_n = 0.002, Vgs = 4.0, Vth = 1.0 }, expected = 0.009, rel_tol = 1e-6 }
+test_backward = { inputs = { k_n = 0.002, Vth = 1.0 }, target = 0.009, expected = 4.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { k_n = -0.002, Vgs = 4.0, Vth = 1.0 } }
+test_bad_unit = { var = "Vth" }
+verified = true
+verified_at_commit = "sha256:816bba42438c"
+
+[[equations]]
+id = "transistors.mosfet_conduction_loss"
+name = "MOSFET Conduction Loss"
+domain = "transistors"
+formula = "P_cond = Irms^2 * Rds_on"
+source = "TI Application Note SLVA477B, Buck Converter Power Loss"
+assumptions = "Constant Rds_on over conduction interval."
+validity_range = "Irms >= 0, Rds_on > 0"
+vars = { Irms = { unit = "A", dim = "current", desc = "RMS drain current", min = 0.0 }, Rds_on = { unit = "ohm", dim = "resistance", desc = "On-state resistance", min = 0.0, strict_min = true } }
+returns = { unit = "W", dim = "power", desc = "Conduction power loss" }
+forward_expr = "Irms**2 * Rds_on"
+inverse_var = "Rds_on"
+inverse_expr = "out / (Irms**2)"
+test_forward = { inputs = { Irms = 5.0, Rds_on = 0.02 }, expected = 0.5, rel_tol = 1e-6 }
+test_backward = { inputs = { Irms = 5.0 }, target = 0.5, expected = 0.02, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Irms = 5.0, Rds_on = 0.0 } }
+test_bad_unit = { var = "Irms" }
+verified = true
+verified_at_commit = "sha256:816bba42438c"

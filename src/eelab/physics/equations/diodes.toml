@@ -1,0 +1,161 @@
+# Diode, LED, and Rectifier Equations
+
+[[equations]]
+id = "diodes.shockley_current"
+name = "Shockley Diode Current"
+domain = "diodes"
+formula = "Id = Is * (exp(Vd / (n * Vt)) - 1)"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 4.2"
+assumptions = "Isothermal PN junction, ignoring series resistance and breakdown."
+validity_range = "Is > 0, n >= 1, Vt > 0"
+vars = { Is = { unit = "A", dim = "current", desc = "Saturation current", min = 0.0, strict_min = true }, Vd = { unit = "V", dim = "voltage", desc = "Diode voltage", max = 1.2 }, n = { unit = "1", dim = "dimensionless", desc = "Ideality factor", min = 1.0, max = 3.0 }, Vt = { unit = "V", dim = "voltage", desc = "Thermal voltage", min = 0.0, strict_min = true } }
+returns = { unit = "A", dim = "current", desc = "Diode current" }
+forward_expr = "Is * (exp(Vd / (n * Vt)) - 1)"
+inverse_var = "Vd"
+inverse_expr = "n * Vt * log(out / Is + 1)"
+test_forward = { inputs = { Is = 1e-12, Vd = 0.6, n = 1.0, Vt = 0.02585 }, expected = 0.012078, rel_tol = 1e-2 }
+test_backward = { inputs = { Is = 1e-12, n = 1.0, Vt = 0.02585 }, target = 0.012078, expected = 0.6, rel_tol = 1e-3 }
+test_out_of_domain = { inputs = { Is = 1e-12, Vd = 0.6, n = 0.5, Vt = 0.02585 } }
+test_bad_unit = { var = "Vd" }
+verified = true
+verified_at_commit = "sha256:cecad9c96e35"
+
+[[equations]]
+id = "diodes.thermal_voltage"
+name = "Semiconductor Thermal Voltage"
+domain = "diodes"
+formula = "Vt = k_B * T / q"
+source = "Sze, Physics of Semiconductor Devices 3rd ed., Ch. 2"
+assumptions = "Maxwell-Boltzmann statistics; T in Kelvin."
+validity_range = "T > 0 K"
+vars = { T = { unit = "K", dim = "temperature", desc = "Absolute temperature", min = 0.0, strict_min = true } }
+returns = { unit = "V", dim = "voltage", desc = "Thermal voltage" }
+forward_expr = "1.380649e-23 * T / 1.602176634e-19"
+inverse_var = "T"
+inverse_expr = "out * 1.602176634e-19 / 1.380649e-23"
+test_forward = { inputs = { T = 300.0 }, expected = 0.025852, rel_tol = 1e-5 }
+test_backward = { inputs = {}, target = 0.025852, expected = 300.0, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { T = 0.0 } }
+test_bad_unit = { var = "T" }
+verified = true
+verified_at_commit = "sha256:cecad9c96e35"
+
+[[equations]]
+id = "diodes.led_series_resistor"
+name = "LED Current-Limiting Resistor"
+domain = "diodes"
+formula = "R = (Vs - Vf) / If"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 1.6"
+assumptions = "Constant forward voltage drop Vf at target current If."
+validity_range = "If > 0, Vs > Vf"
+vars = { Vs = { unit = "V", dim = "voltage", desc = "Supply voltage", min = 0.0 }, Vf = { unit = "V", dim = "voltage", desc = "LED forward voltage", min = 0.0 }, If = { unit = "A", dim = "current", desc = "Target LED current", min = 0.0, strict_min = true } }
+returns = { unit = "ohm", dim = "resistance", desc = "Series resistor" }
+forward_expr = "(Vs - Vf) / If"
+inverse_var = "If"
+inverse_expr = "(Vs - Vf) / out"
+test_forward = { inputs = { Vs = 5.0, Vf = 2.0, If = 0.01 }, expected = 300.0, rel_tol = 1e-6 }
+test_backward = { inputs = { Vs = 5.0, Vf = 2.0 }, target = 300.0, expected = 0.01, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Vs = 5.0, Vf = 2.0, If = 0.0 } }
+test_bad_unit = { var = "If" }
+verified = true
+verified_at_commit = "sha256:cecad9c96e35"
+
+[[equations]]
+id = "diodes.forward_power"
+name = "Diode Conduction Power"
+domain = "diodes"
+formula = "Pd = Vf * If"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 1.6"
+assumptions = "Steady DC forward conduction."
+validity_range = "Vf >= 0, If >= 0"
+vars = { Vf = { unit = "V", dim = "voltage", desc = "Forward drop", min = 0.0 }, If = { unit = "A", dim = "current", desc = "Forward current", min = 0.0 } }
+returns = { unit = "W", dim = "power", desc = "Power dissipated" }
+forward_expr = "Vf * If"
+inverse_var = "If"
+inverse_expr = "out / Vf"
+test_forward = { inputs = { Vf = 0.7, If = 1.0 }, expected = 0.7, rel_tol = 1e-6 }
+test_backward = { inputs = { Vf = 0.7 }, target = 0.7, expected = 1.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Vf = -0.1, If = 1.0 } }
+test_bad_unit = { var = "Vf" }
+verified = true
+verified_at_commit = "sha256:cecad9c96e35"
+
+[[equations]]
+id = "diodes.dynamic_resistance"
+name = "Diode Small-Signal Resistance"
+domain = "diodes"
+formula = "rd = n * Vt / Id"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 4.3"
+assumptions = "Forward-biased diode operating well above reverse saturation."
+validity_range = "n >= 1, Vt > 0, Id > 0"
+vars = { n = { unit = "1", dim = "dimensionless", desc = "Ideality factor", min = 1.0, max = 3.0 }, Vt = { unit = "V", dim = "voltage", desc = "Thermal voltage", min = 0.0, strict_min = true }, Id = { unit = "A", dim = "current", desc = "DC bias current", min = 0.0, strict_min = true } }
+returns = { unit = "ohm", dim = "resistance", desc = "Incremental resistance" }
+forward_expr = "n * Vt / Id"
+inverse_var = "Id"
+inverse_expr = "n * Vt / out"
+test_forward = { inputs = { n = 1.0, Vt = 0.02585, Id = 0.001 }, expected = 25.85, rel_tol = 1e-5 }
+test_backward = { inputs = { n = 1.0, Vt = 0.02585 }, target = 25.85, expected = 0.001, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { n = 1.0, Vt = 0.02585, Id = 0.0 } }
+test_bad_unit = { var = "Id" }
+verified = true
+verified_at_commit = "sha256:cecad9c96e35"
+
+[[equations]]
+id = "diodes.halfwave_dc"
+name = "Half-Wave Rectifier Average Voltage"
+domain = "diodes"
+formula = "Vdc = (Vpk - Vf) / pi"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 4.5"
+assumptions = "Unfiltered resistive load, Vpk >> Vf."
+validity_range = "Vpk >= Vf >= 0"
+vars = { Vpk = { unit = "V", dim = "voltage", desc = "Peak secondary voltage", min = 0.0 }, Vf = { unit = "V", dim = "voltage", desc = "Diode forward drop", min = 0.0 } }
+returns = { unit = "V", dim = "voltage", desc = "Average DC voltage" }
+forward_expr = "(Vpk - Vf) / pi"
+inverse_var = "Vpk"
+inverse_expr = "out * pi + Vf"
+test_forward = { inputs = { Vpk = 10.7, Vf = 0.7 }, expected = 3.183099, rel_tol = 1e-5 }
+test_backward = { inputs = { Vf = 0.7 }, target = 3.183099, expected = 10.7, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { Vpk = -1.0, Vf = 0.7 } }
+test_bad_unit = { var = "Vpk" }
+verified = true
+verified_at_commit = "sha256:cecad9c96e35"
+
+[[equations]]
+id = "diodes.fullwave_dc"
+name = "Full-Wave Bridge Rectifier Average Voltage"
+domain = "diodes"
+formula = "Vdc = 2 * (Vpk - 2 * Vf) / pi"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 4.5"
+assumptions = "Unfiltered resistive load with two conducting diodes per half-cycle."
+validity_range = "Vpk >= 2*Vf >= 0"
+vars = { Vpk = { unit = "V", dim = "voltage", desc = "Peak AC voltage", min = 0.0 }, Vf = { unit = "V", dim = "voltage", desc = "Single diode drop", min = 0.0 } }
+returns = { unit = "V", dim = "voltage", desc = "Average DC voltage" }
+forward_expr = "2 * (Vpk - 2 * Vf) / pi"
+inverse_var = "Vpk"
+inverse_expr = "out * pi / 2 + 2 * Vf"
+test_forward = { inputs = { Vpk = 11.4, Vf = 0.7 }, expected = 6.366198, rel_tol = 1e-5 }
+test_backward = { inputs = { Vf = 0.7 }, target = 6.366198, expected = 11.4, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { Vpk = 11.4, Vf = -0.2 } }
+test_bad_unit = { var = "Vf" }
+verified = true
+verified_at_commit = "sha256:cecad9c96e35"
+
+[[equations]]
+id = "diodes.rectifier_ripple"
+name = "Filter Capacitor Peak-to-Peak Ripple"
+domain = "diodes"
+formula = "Vr_pp = Iload / (f_ripple * C)"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 1.6.1"
+assumptions = "Small ripple approximation (Vr_pp << Vpk)."
+validity_range = "Iload >= 0, f_ripple > 0, C > 0"
+vars = { Iload = { unit = "A", dim = "current", desc = "DC load current", min = 0.0 }, f_ripple = { unit = "Hz", dim = "frequency", desc = "Ripple frequency (2*f_line for full-wave)", min = 0.0, strict_min = true }, C = { unit = "F", dim = "capacitance", desc = "Filter capacitance", min = 0.0, strict_min = true } }
+returns = { unit = "V", dim = "voltage", desc = "Peak-to-peak ripple voltage" }
+forward_expr = "Iload / (f_ripple * C)"
+inverse_var = "C"
+inverse_expr = "Iload / (f_ripple * out)"
+test_forward = { inputs = { Iload = 0.1, f_ripple = 100.0, C = 1000e-6 }, expected = 1.0, rel_tol = 1e-6 }
+test_backward = { inputs = { Iload = 0.1, f_ripple = 100.0 }, target = 1.0, expected = 1000e-6, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Iload = 0.1, f_ripple = 0.0, C = 1000e-6 } }
+test_bad_unit = { var = "C" }
+verified = true
+verified_at_commit = "sha256:cecad9c96e35"

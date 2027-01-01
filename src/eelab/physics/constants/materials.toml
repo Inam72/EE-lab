@@ -1,0 +1,43 @@
+# Engineering materials properties at 20 C (300 K)
+
+[materials.copper]
+resistivity_ohm_m = 1.68e-8
+temp_coeff_per_k = 0.00393
+thermal_conductivity_w_mk = 398.0
+source = "CRC Handbook of Chemistry and Physics / IPC-2152"
+
+[materials.aluminum]
+resistivity_ohm_m = 2.82e-8
+temp_coeff_per_k = 0.0039
+thermal_conductivity_w_mk = 237.0
+source = "CRC Handbook of Chemistry and Physics"
+
+[materials.gold]
+resistivity_ohm_m = 2.44e-8
+temp_coeff_per_k = 0.0034
+thermal_conductivity_w_mk = 317.0
+source = "CRC Handbook of Chemistry and Physics"
+
+[materials.silver]
+resistivity_ohm_m = 1.59e-8
+temp_coeff_per_k = 0.0038
+thermal_conductivity_w_mk = 429.0
+source = "CRC Handbook of Chemistry and Physics"
+
+[materials.fr4]
+er = 4.4
+loss_tangent = 0.02
+thermal_conductivity_w_mk = 0.29
+source = "IPC-4101 / Bogatin Signal and Power Integrity 3rd ed."
+
+[materials.rogers_4350b]
+er = 3.48
+loss_tangent = 0.0037
+thermal_conductivity_w_mk = 0.69
+source = "Rogers Corporation RO4350B datasheet"
+
+[materials.silicon]
+bandgap_ev = 1.12
+er = 11.7
+thermal_conductivity_w_mk = 148.0
+source = "Sze Physics of Semiconductor Devices 3rd ed."

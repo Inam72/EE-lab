@@ -1,0 +1,4 @@
+(kicad_sch (version 20231120)
+  (symbol (lib_id "Device:R") (property "Reference" "R1") (property "Value" "4.7k"))
+  (symbol (lib_id "Device:C") (property "Reference" "C2") (property "Value" "100nF"))
+)

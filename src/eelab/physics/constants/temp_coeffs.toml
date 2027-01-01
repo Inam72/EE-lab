@@ -1,0 +1,31 @@
+# Temperature coefficients for passive and semiconductor components
+
+[temp_coeffs.copper]
+alpha_per_k = 0.00393
+source = "IEC 60028 / ASTM B258-18"
+
+[temp_coeffs.resistor_thin_film]
+ppm_per_k = 25.0
+source = "Vishay Thin Film Application Note"
+
+[temp_coeffs.resistor_thick_film]
+ppm_per_k = 100.0
+source = "Yageo RC Series Datasheet"
+
+[temp_coeffs.cap_c0g_np0]
+ppm_per_k = 30.0
+source = "EIA-198 Class I Dielectric Standard"
+
+[temp_coeffs.cap_x7r]
+pct_delta_max = 15.0
+temp_min_c = -55.0
+temp_max_c = 125.0
+source = "EIA-198 Class II Dielectric Standard"
+
+[temp_coeffs.silicon_vbe]
+mv_per_k = -2.0
+source = "Sedra & Smith Microelectronic Circuits 8th ed."
+
+[temp_coeffs.silicon_vf_diode]
+mv_per_k = -2.0
+source = "Horowitz & Hill The Art of Electronics 3rd ed."

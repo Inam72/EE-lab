@@ -1,0 +1,5 @@
+name = "gnuradio"
+display_name = "GNU Radio"
+executables = ["gnuradio-companion", "grcc"]
+extensions = [".grc"]
+install_hint = "https://wiki.gnuradio.org/index.php/InstallingGR"

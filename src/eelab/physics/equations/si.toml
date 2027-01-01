@@ -1,0 +1,161 @@
+# Signal Integrity & Transmission Line Equations
+
+[[equations]]
+id = "si.z0_lossless"
+name = "Lossless Transmission Line Impedance"
+domain = "si"
+formula = "Z0 = sqrt(L_per_m / C_per_m)"
+source = "Bogatin, Signal and Power Integrity Simplified 3rd ed., Ch. 7"
+assumptions = "Lossless TEM transmission line (R=0, G=0)."
+validity_range = "L_per_m > 0, C_per_m > 0"
+vars = { L_per_m = { unit = "H/m", dim = "inductance_per_m", desc = "Inductance per meter", min = 0.0, strict_min = true }, C_per_m = { unit = "F/m", dim = "capacitance_per_m", desc = "Capacitance per meter", min = 0.0, strict_min = true } }
+returns = { unit = "ohm", dim = "resistance", desc = "Characteristic impedance" }
+forward_expr = "sqrt(L_per_m / C_per_m)"
+inverse_var = "L_per_m"
+inverse_expr = "out**2 * C_per_m"
+test_forward = { inputs = { L_per_m = 250e-9, C_per_m = 100e-12 }, expected = 50.0, rel_tol = 1e-6 }
+test_backward = { inputs = { C_per_m = 100e-12 }, target = 50.0, expected = 250e-9, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { L_per_m = 0.0, C_per_m = 100e-12 } }
+test_bad_unit = { var = "L_per_m" }
+verified = true
+verified_at_commit = "sha256:3857e8620ecb"
+
+[[equations]]
+id = "si.reflection_coeff"
+name = "Voltage Reflection Coefficient"
+domain = "si"
+formula = "Gamma = (Zl - Z0) / (Zl + Z0)"
+source = "Pozar, Microwave Engineering 4th ed., Ch. 2.2"
+assumptions = "Real resistive load Zl terminating line Z0."
+validity_range = "Zl >= 0, Z0 > 0"
+vars = { Zl = { unit = "ohm", dim = "resistance", desc = "Load impedance", min = 0.0 }, Z0 = { unit = "ohm", dim = "resistance", desc = "Characteristic impedance", min = 0.0, strict_min = true } }
+returns = { unit = "1", dim = "dimensionless", desc = "Reflection coefficient Gamma" }
+forward_expr = "(Zl - Z0) / (Zl + Z0)"
+inverse_var = "Zl"
+inverse_expr = "Z0 * (1 + out) / (1 - out)"
+test_forward = { inputs = { Zl = 150.0, Z0 = 50.0 }, expected = 0.5, rel_tol = 1e-6 }
+test_backward = { inputs = { Z0 = 50.0 }, target = 0.5, expected = 150.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Zl = 150.0, Z0 = 0.0 } }
+test_bad_unit = { var = "Zl" }
+verified = true
+verified_at_commit = "sha256:3857e8620ecb"
+
+[[equations]]
+id = "si.vswr"
+name = "Voltage Standing Wave Ratio"
+domain = "si"
+formula = "VSWR = (1 + Gamma) / (1 - Gamma)"
+source = "Pozar, Microwave Engineering 4th ed., Ch. 2.2"
+assumptions = "Gamma is |Gamma| in [0, 1)."
+validity_range = "0 <= Gamma < 1"
+vars = { Gamma = { unit = "1", dim = "dimensionless", desc = "|Gamma|", min = 0.0, max = 1.0, strict_max = true } }
+returns = { unit = "1", dim = "dimensionless", desc = "VSWR" }
+forward_expr = "(1 + Gamma) / (1 - Gamma)"
+inverse_var = "Gamma"
+inverse_expr = "(out - 1) / (out + 1)"
+test_forward = { inputs = { Gamma = 0.2 }, expected = 1.5, rel_tol = 1e-6 }
+test_backward = { inputs = {}, target = 1.5, expected = 0.2, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Gamma = 1.0 } }
+test_bad_unit = { var = "Gamma" }
+verified = true
+verified_at_commit = "sha256:3857e8620ecb"
+
+[[equations]]
+id = "si.return_loss_db"
+name = "Return Loss in dB"
+domain = "si"
+formula = "RL = -20 * log10(Gamma)"
+source = "Pozar, Microwave Engineering 4th ed., Ch. 2.2"
+assumptions = "Gamma = |Gamma| in (0, 1]."
+validity_range = "0 < Gamma <= 1"
+vars = { Gamma = { unit = "1", dim = "dimensionless", desc = "|Gamma|", min = 0.0, max = 1.0, strict_min = true } }
+returns = { unit = "dB", dim = "dimensionless", desc = "Return loss (positive dB)" }
+forward_expr = "-20 * log10(Gamma)"
+inverse_var = "Gamma"
+inverse_expr = "10**(-out / 20)"
+test_forward = { inputs = { Gamma = 0.1 }, expected = 20.0, rel_tol = 1e-6 }
+test_backward = { inputs = {}, target = 20.0, expected = 0.1, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Gamma = 0.0 } }
+test_bad_unit = { var = "Gamma" }
+verified = true
+verified_at_commit = "sha256:3857e8620ecb"
+
+[[equations]]
+id = "si.prop_delay_per_m"
+name = "Propagation Delay per Meter"
+domain = "si"
+formula = "td = sqrt(L_per_m * C_per_m)"
+source = "Bogatin, Signal and Power Integrity Simplified 3rd ed., Ch. 7"
+assumptions = "Lossless TEM transmission line."
+validity_range = "L_per_m > 0, C_per_m > 0"
+vars = { L_per_m = { unit = "H/m", dim = "inductance_per_m", desc = "Inductance per meter", min = 0.0, strict_min = true }, C_per_m = { unit = "F/m", dim = "capacitance_per_m", desc = "Capacitance per meter", min = 0.0, strict_min = true } }
+returns = { unit = "s", dim = "time", desc = "Delay per meter (s/m)" }
+forward_expr = "sqrt(L_per_m * C_per_m)"
+inverse_var = "C_per_m"
+inverse_expr = "out**2 / L_per_m"
+test_forward = { inputs = { L_per_m = 250e-9, C_per_m = 100e-12 }, expected = 5e-9, rel_tol = 1e-6 }
+test_backward = { inputs = { L_per_m = 250e-9 }, target = 5e-9, expected = 100e-12, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { L_per_m = 250e-9, C_per_m = 0.0 } }
+test_bad_unit = { var = "C_per_m" }
+verified = true
+verified_at_commit = "sha256:3857e8620ecb"
+
+[[equations]]
+id = "si.knee_frequency"
+name = "Digital Signal Knee Frequency"
+domain = "si"
+formula = "f_knee = 0.5 / t_rise"
+source = "Johnson & Graham, High-Speed Digital Design, Ch. 1.2"
+assumptions = "10%-90% rise time; bandwidth containing significant energy."
+validity_range = "t_rise > 0"
+vars = { t_rise = { unit = "s", dim = "time", desc = "10%-90% rise time", min = 0.0, strict_min = true } }
+returns = { unit = "Hz", dim = "frequency", desc = "Knee frequency" }
+forward_expr = "0.5 / t_rise"
+inverse_var = "t_rise"
+inverse_expr = "0.5 / out"
+test_forward = { inputs = { t_rise = 1e-9 }, expected = 5e8, rel_tol = 1e-6 }
+test_backward = { inputs = {}, target = 5e8, expected = 1e-9, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { t_rise = 0.0 } }
+test_bad_unit = { var = "t_rise" }
+verified = true
+verified_at_commit = "sha256:3857e8620ecb"
+
+[[equations]]
+id = "si.critical_trace_length"
+name = "Critical Trace Length (1/6 Rise Time)"
+domain = "si"
+formula = "L_crit = v_p * t_rise / 6"
+source = "Bogatin, Signal and Power Integrity Simplified 3rd ed., Ch. 7"
+assumptions = "Rule-of-thumb threshold where line effects become non-negligible."
+validity_range = "v_p > 0, t_rise > 0"
+vars = { v_p = { unit = "m/s", dim = "velocity", desc = "Phase velocity", min = 0.0, strict_min = true }, t_rise = { unit = "s", dim = "time", desc = "Rise time", min = 0.0, strict_min = true } }
+returns = { unit = "m", dim = "length", desc = "Critical length" }
+forward_expr = "v_p * t_rise / 6"
+inverse_var = "t_rise"
+inverse_expr = "6 * out / v_p"
+test_forward = { inputs = { v_p = 1.5e8, t_rise = 1e-9 }, expected = 0.025, rel_tol = 1e-6 }
+test_backward = { inputs = { v_p = 1.5e8 }, target = 0.025, expected = 1e-9, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { v_p = 0.0, t_rise = 1e-9 } }
+test_bad_unit = { var = "v_p" }
+verified = true
+verified_at_commit = "sha256:3857e8620ecb"
+
+[[equations]]
+id = "si.ground_bounce"
+name = "Inductive Ground Bounce Voltage"
+domain = "si"
+formula = "Vgb = L_pkg * dI / dt"
+source = "Johnson & Graham, High-Speed Digital Design, Ch. 6.2"
+assumptions = "Lumped return-path inductance during simultaneous switching."
+validity_range = "L_pkg > 0, dt > 0"
+vars = { L_pkg = { unit = "H", dim = "inductance", desc = "Return inductance", min = 0.0, strict_min = true }, dI = { unit = "A", dim = "current", desc = "Current step", min = 0.0 }, dt = { unit = "s", dim = "time", desc = "Switching edge time", min = 0.0, strict_min = true } }
+returns = { unit = "V", dim = "voltage", desc = "Peak bounce voltage" }
+forward_expr = "L_pkg * dI / dt"
+inverse_var = "dt"
+inverse_expr = "L_pkg * dI / out"
+test_forward = { inputs = { L_pkg = 5e-9, dI = 0.05, dt = 1e-9 }, expected = 0.25, rel_tol = 1e-6 }
+test_backward = { inputs = { L_pkg = 5e-9, dI = 0.05 }, target = 0.25, expected = 1e-9, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { L_pkg = 5e-9, dI = 0.05, dt = 0.0 } }
+test_bad_unit = { var = "dt" }
+verified = true
+verified_at_commit = "sha256:3857e8620ecb"

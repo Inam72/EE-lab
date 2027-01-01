@@ -11,6 +11,7 @@ dependencies = []
 
 [project.scripts]
 eelabd = "eelab.daemon.__main__:main"
+eelab = "cli.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

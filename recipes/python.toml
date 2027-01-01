@@ -1,0 +1,5 @@
+name = "python"
+display_name = "Python"
+executables = ["python"]
+extensions = [".py"]
+install_hint = "winget install Python.Python.3.13"

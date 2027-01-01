@@ -1,0 +1,5 @@
+name = "kicad"
+display_name = "KiCad"
+executables = ["kicad-cli", "kicad"]
+extensions = [".kicad_sch", ".kicad_pcb", ".kicad_pro"]
+install_hint = "winget install KiCad.KiCad"

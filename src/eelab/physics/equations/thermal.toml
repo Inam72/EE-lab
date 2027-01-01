@@ -1,0 +1,161 @@
+# Thermal Management Equations
+
+[[equations]]
+id = "thermal.junction_temp"
+name = "Steady-State Junction Temperature"
+domain = "thermal"
+formula = "Tj = Ta + Pd * Rth_ja"
+source = "JEDEC JESD51-12 / TI Package Thermal Metrics (SLMA002)"
+assumptions = "Steady-state 1D thermal network."
+validity_range = "Ta >= 0 K, Pd >= 0, Rth_ja > 0"
+vars = { Ta = { unit = "K", dim = "temperature", desc = "Ambient temperature (K)", min = 0.0 }, Pd = { unit = "W", dim = "power", desc = "Power dissipation", min = 0.0 }, Rth_ja = { unit = "K/W", dim = "thermal_resistance", desc = "Junction-to-ambient Rth", min = 0.0, strict_min = true } }
+returns = { unit = "K", dim = "temperature", desc = "Junction temperature (K)" }
+forward_expr = "Ta + Pd * Rth_ja"
+inverse_var = "Pd"
+inverse_expr = "(out - Ta) / Rth_ja"
+test_forward = { inputs = { Ta = 298.15, Pd = 0.5, Rth_ja = 120.0 }, expected = 358.15, rel_tol = 1e-6 }
+test_backward = { inputs = { Ta = 298.15, Rth_ja = 120.0 }, target = 358.15, expected = 0.5, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Ta = 298.15, Pd = 0.5, Rth_ja = 0.0 } }
+test_bad_unit = { var = "Pd" }
+verified = true
+verified_at_commit = "sha256:41100d6ce858"
+
+[[equations]]
+id = "thermal.max_power_allowed"
+name = "Maximum Allowable Package Power"
+domain = "thermal"
+formula = "Pd_max = (Tj_max - Ta) / Rth_ja"
+source = "JEDEC JESD51 / Horowitz & Hill 3rd ed., Ch. 9.10"
+assumptions = "Steady-state, Tj_max > Ta."
+validity_range = "Rth_ja > 0, Tj_max >= Ta"
+vars = { Tj_max = { unit = "K", dim = "temperature", desc = "Max junction temp", min = 0.0 }, Ta = { unit = "K", dim = "temperature", desc = "Ambient temp", min = 0.0 }, Rth_ja = { unit = "K/W", dim = "thermal_resistance", desc = "Thermal resistance", min = 0.0, strict_min = true } }
+returns = { unit = "W", dim = "power", desc = "Maximum power dissipation" }
+forward_expr = "(Tj_max - Ta) / Rth_ja"
+inverse_var = "Rth_ja"
+inverse_expr = "(Tj_max - Ta) / out"
+test_forward = { inputs = { Tj_max = 423.15, Ta = 298.15, Rth_ja = 100.0 }, expected = 1.25, rel_tol = 1e-6 }
+test_backward = { inputs = { Tj_max = 423.15, Ta = 298.15 }, target = 1.25, expected = 100.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Tj_max = 423.15, Ta = 298.15, Rth_ja = -10.0 } }
+test_bad_unit = { var = "Rth_ja" }
+verified = true
+verified_at_commit = "sha256:41100d6ce858"
+
+[[equations]]
+id = "thermal.heatsink_required"
+name = "Required Heatsink Thermal Resistance"
+domain = "thermal"
+formula = "Rth_sa = (Tj_max - Ta) / Pd - Rth_jc - Rth_cs"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 9.10"
+assumptions = "Series 1D thermal stack: junction -> case -> TIM -> heatsink -> ambient."
+validity_range = "Pd > 0, Rth_jc >= 0, Rth_cs >= 0"
+vars = { Tj_max = { unit = "K", dim = "temperature", desc = "Max junction temp", min = 0.0 }, Ta = { unit = "K", dim = "temperature", desc = "Ambient temp", min = 0.0 }, Pd = { unit = "W", dim = "power", desc = "Power dissipation", min = 0.0, strict_min = true }, Rth_jc = { unit = "K/W", dim = "thermal_resistance", desc = "Junction-to-case", min = 0.0 }, Rth_cs = { unit = "K/W", dim = "thermal_resistance", desc = "Case-to-sink", min = 0.0 } }
+returns = { unit = "K/W", dim = "thermal_resistance", desc = "Max sink-to-ambient Rth" }
+forward_expr = "(Tj_max - Ta) / Pd - Rth_jc - Rth_cs"
+inverse_var = "Rth_cs"
+inverse_expr = "(Tj_max - Ta) / Pd - Rth_jc - out"
+test_forward = { inputs = { Tj_max = 398.15, Ta = 298.15, Pd = 10.0, Rth_jc = 1.5, Rth_cs = 0.5 }, expected = 8.0, rel_tol = 1e-6 }
+test_backward = { inputs = { Tj_max = 398.15, Ta = 298.15, Pd = 10.0, Rth_jc = 1.5 }, target = 8.0, expected = 0.5, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Tj_max = 398.15, Ta = 298.15, Pd = 0.0, Rth_jc = 1.5, Rth_cs = 0.5 } }
+test_bad_unit = { var = "Pd" }
+verified = true
+verified_at_commit = "sha256:41100d6ce858"
+
+[[equations]]
+id = "thermal.temp_rise"
+name = "Temperature Rise Across Thermal Resistance"
+domain = "thermal"
+formula = "dT = Pd * Rth"
+source = "Incropera et al., Fundamentals of Heat and Mass Transfer 7th ed., Ch. 3"
+assumptions = "1D steady-state conduction/convection."
+validity_range = "Pd >= 0, Rth >= 0"
+vars = { Pd = { unit = "W", dim = "power", desc = "Heat flux power", min = 0.0 }, Rth = { unit = "K/W", dim = "thermal_resistance", desc = "Thermal resistance", min = 0.0 } }
+returns = { unit = "K", dim = "temperature", desc = "Temperature difference" }
+forward_expr = "Pd * Rth"
+inverse_var = "Rth"
+inverse_expr = "out / Pd"
+test_forward = { inputs = { Pd = 2.0, Rth = 45.0 }, expected = 90.0, rel_tol = 1e-6 }
+test_backward = { inputs = { Pd = 2.0 }, target = 90.0, expected = 45.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Pd = -1.0, Rth = 45.0 } }
+test_bad_unit = { var = "Rth" }
+verified = true
+verified_at_commit = "sha256:41100d6ce858"
+
+[[equations]]
+id = "thermal.parallel_rth"
+name = "Parallel Thermal Resistance"
+domain = "thermal"
+formula = "Rth_eq = (Rth1 * Rth2) / (Rth1 + Rth2)"
+source = "Incropera et al., Fundamentals of Heat and Mass Transfer 7th ed., Ch. 3.1"
+assumptions = "Two parallel isothermal heat paths."
+validity_range = "Rth1 > 0, Rth2 > 0"
+vars = { Rth1 = { unit = "K/W", dim = "thermal_resistance", desc = "Path 1 Rth", min = 0.0, strict_min = true }, Rth2 = { unit = "K/W", dim = "thermal_resistance", desc = "Path 2 Rth", min = 0.0, strict_min = true } }
+returns = { unit = "K/W", dim = "thermal_resistance", desc = "Equivalent Rth" }
+forward_expr = "(Rth1 * Rth2) / (Rth1 + Rth2)"
+inverse_var = "Rth2"
+inverse_expr = "(Rth1 * out) / (Rth1 - out)"
+test_forward = { inputs = { Rth1 = 100.0, Rth2 = 100.0 }, expected = 50.0, rel_tol = 1e-6 }
+test_backward = { inputs = { Rth1 = 100.0 }, target = 50.0, expected = 100.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Rth1 = 0.0, Rth2 = 100.0 } }
+test_bad_unit = { var = "Rth1" }
+verified = true
+verified_at_commit = "sha256:41100d6ce858"
+
+[[equations]]
+id = "thermal.time_constant"
+name = "Thermal RC Time Constant"
+domain = "thermal"
+formula = "tau_th = Rth * Cth"
+source = "Incropera et al., Fundamentals of Heat and Mass Transfer 7th ed., Ch. 5.2"
+assumptions = "Lumped thermal capacitance (Biot number < 0.1)."
+validity_range = "Rth > 0, Cth > 0"
+vars = { Rth = { unit = "K/W", dim = "thermal_resistance", desc = "Thermal resistance", min = 0.0, strict_min = true }, Cth = { unit = "J/K", dim = "thermal_capacitance", desc = "Thermal capacitance", min = 0.0, strict_min = true } }
+returns = { unit = "s", dim = "time", desc = "Thermal time constant" }
+forward_expr = "Rth * Cth"
+inverse_var = "Cth"
+inverse_expr = "out / Rth"
+test_forward = { inputs = { Rth = 10.0, Cth = 5.0 }, expected = 50.0, rel_tol = 1e-6 }
+test_backward = { inputs = { Rth = 10.0 }, target = 50.0, expected = 5.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Rth = 10.0, Cth = 0.0 } }
+test_bad_unit = { var = "Cth" }
+verified = true
+verified_at_commit = "sha256:41100d6ce858"
+
+[[equations]]
+id = "thermal.copper_r_at_temp"
+name = "Copper Resistance Temperature Scaling"
+domain = "thermal"
+formula = "R_T = R_20 * (1 + 0.00393 * dT)"
+source = "IEC 60028 / ASTM B258-18"
+assumptions = "Linear TCR around 20 C reference."
+validity_range = "R_20 > 0, -55 <= dT <= 200"
+vars = { R_20 = { unit = "ohm", dim = "resistance", desc = "Resistance at 20 C", min = 0.0, strict_min = true }, dT = { unit = "K", dim = "temperature", desc = "Delta T from 20 C", min = -55.0, max = 200.0 } }
+returns = { unit = "ohm", dim = "resistance", desc = "Scaled resistance" }
+forward_expr = "R_20 * (1 + 0.00393 * dT)"
+inverse_var = "dT"
+inverse_expr = "(out / R_20 - 1) / 0.00393"
+test_forward = { inputs = { R_20 = 1.0, dT = 100.0 }, expected = 1.393, rel_tol = 1e-6 }
+test_backward = { inputs = { R_20 = 1.0 }, target = 1.393, expected = 100.0, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { R_20 = 1.0, dT = 300.0 } }
+test_bad_unit = { var = "dT" }
+verified = true
+verified_at_commit = "sha256:41100d6ce858"
+
+[[equations]]
+id = "thermal.stored_heat_energy"
+name = "Stored Thermal Energy"
+domain = "thermal"
+formula = "E = Cth * dT"
+source = "Incropera et al., Fundamentals of Heat and Mass Transfer 7th ed., Ch. 5"
+assumptions = "Constant specific heat capacity."
+validity_range = "Cth > 0, dT >= 0"
+vars = { Cth = { unit = "J/K", dim = "thermal_capacitance", desc = "Thermal capacitance", min = 0.0, strict_min = true }, dT = { unit = "K", dim = "temperature", desc = "Temperature change", min = 0.0 } }
+returns = { unit = "J", dim = "energy", desc = "Thermal energy" }
+forward_expr = "Cth * dT"
+inverse_var = "dT"
+inverse_expr = "out / Cth"
+test_forward = { inputs = { Cth = 4.184, dT = 10.0 }, expected = 41.84, rel_tol = 1e-6 }
+test_backward = { inputs = { Cth = 4.184 }, target = 41.84, expected = 10.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Cth = 0.0, dT = 10.0 } }
+test_bad_unit = { var = "Cth" }
+verified = true
+verified_at_commit = "sha256:41100d6ce858"

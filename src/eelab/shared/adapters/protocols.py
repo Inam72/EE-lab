@@ -1,15 +1,25 @@
-"""Adapter protocols consumed by the daemon (PROTECTED).
+"""Five adapter protocols shared between Bit 4 (adapters) and Bit 1 (daemon) (PROTECTED).
 
-Bit 4 implements concrete tool adapters; Bit 1 (daemon) consumes these
-Protocol interfaces without depending on any concrete adapter implementation.
+Each adapter implements the subset it needs:
+- Launch-only tools (e.g. VS Code): DiscoveryAdapter + LifecycleAdapter.
+- Full tools (e.g. LTspice, KiCad, Arduino): all five interfaces.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path
 from typing import Protocol, runtime_checkable
+
+
+class FileLoadStatus(StrEnum):
+    """Verification outcome for verify_file_loaded(path)."""
+
+    VERIFIED = "verified"
+    INCONCLUSIVE = "inconclusive"
+    UNKNOWN = "unknown"
 
 
 @dataclass(frozen=True)
@@ -20,6 +30,23 @@ class ToolInfo:
     executable: Path | None
     version: str
     available: bool
+
+
+@dataclass(frozen=True)
+class LifecycleProbe:
+    """Recorded lifecycle probe metadata for an external tool."""
+
+    tool_name: str
+    process_behavior: str
+    window_behavior: str
+    document_behavior: str
+    file_open_mechanism: str
+    focus_success_rate: float
+    status: FileLoadStatus
+
+    def passes_gate(self) -> bool:
+        """Only verified probes pass; inconclusive and unknown fail the gate."""
+        return self.status == FileLoadStatus.VERIFIED and self.focus_success_rate > 0.0
 
 
 @dataclass(frozen=True)
@@ -55,6 +82,15 @@ class ParsedEntity:
     attributes: Mapping[str, object] = field(default_factory=dict)
 
 
+@dataclass(frozen=True)
+class ValidationReport:
+    """Outcome descriptor returned by ValidatorAdapter.validate_output()."""
+
+    ok: bool
+    errors: tuple[str, ...] = ()
+    warnings: tuple[str, ...] = ()
+
+
 @runtime_checkable
 class DiscoveryAdapter(Protocol):
     """Detects installed external EDA tools."""
@@ -64,24 +100,8 @@ class DiscoveryAdapter(Protocol):
 
 
 @runtime_checkable
-class ExecutorAdapter(Protocol):
-    """Executes a pipeline stage into a staging directory."""
-
-    def run_stage(self, request: StageRequest) -> StageResult:
-        """Execute the stage and return exit status and produced outputs."""
-
-
-@runtime_checkable
-class ParserAdapter(Protocol):
-    """Parses design/simulation files into indexed entities."""
-
-    def parse_file(self, path: Path) -> Sequence[ParsedEntity]:
-        """Parse a file and return extracted entities."""
-
-
-@runtime_checkable
 class LifecycleAdapter(Protocol):
-    """Probes, focuses, and launches external tool windows."""
+    """Probes, focuses, launches, and verifies file loading for external tools."""
 
     def is_running(self, tool_name: str) -> bool:
         """Return True if the tool process is currently running."""
@@ -94,3 +114,49 @@ class LifecycleAdapter(Protocol):
 
     def launch(self, tool_name: str, args: Sequence[str] = ()) -> int | None:
         """Launch the tool and return PID if started."""
+
+    def verify_file_loaded(self, path: Path) -> FileLoadStatus:
+        """Verify file loaded without relying solely on window title or mtime."""
+
+    def probe_lifecycle(self, tool_name: str) -> LifecycleProbe:
+        """Return recorded lifecycle probe metrics for the tool."""
+
+
+@runtime_checkable
+class ParserAdapter(Protocol):
+    """Parses design/simulation files into indexed entities."""
+
+    @property
+    def supported_extensions(self) -> tuple[str, ...]:
+        """File extensions supported by this parser (e.g. ('.asc',))."""
+
+    def parse_file(self, path: Path) -> Sequence[ParsedEntity]:
+        """Parse a file and return extracted entities."""
+
+
+@runtime_checkable
+class ExecutorAdapter(Protocol):
+    """Executes a pipeline stage into a staging directory."""
+
+    def run_stage(self, request: StageRequest) -> StageResult:
+        """Execute the stage and return exit status and produced outputs."""
+
+    def get_dynamic_deps(self, request: StageRequest) -> Sequence[Path]:
+        """Return dynamically discovered input/include dependencies."""
+
+    def get_tool_identity(self) -> str:
+        """Return stable tool identity string (name + version)."""
+
+    def get_config_files(self) -> Sequence[Path]:
+        """Return configuration files that affect tool output."""
+
+    def get_model_lib_dirs(self) -> Sequence[Path]:
+        """Return model/symbol library directories referenced by the tool."""
+
+
+@runtime_checkable
+class ValidatorAdapter(Protocol):
+    """Validates generated stage output artifacts."""
+
+    def validate_output(self, outputs: Sequence[Path]) -> ValidationReport:
+        """Validate produced outputs and return structured report."""

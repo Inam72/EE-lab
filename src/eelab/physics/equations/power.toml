@@ -1,0 +1,161 @@
+# Power Electronics Equations
+
+[[equations]]
+id = "power.buck_duty"
+name = "Buck Converter Duty Cycle (Ideal CCM)"
+domain = "power"
+formula = "D = Vout / Vin"
+source = "Erickson & Maksimovic, Fundamentals of Power Electronics 3rd ed., Ch. 2.2"
+assumptions = "Ideal lossless buck converter in continuous conduction mode (CCM)."
+validity_range = "0 <= Vout <= Vin, Vin > 0"
+vars = { Vout = { unit = "V", dim = "voltage", desc = "Output voltage", min = 0.0 }, Vin = { unit = "V", dim = "voltage", desc = "Input voltage", min = 0.0, strict_min = true } }
+returns = { unit = "1", dim = "dimensionless", desc = "Duty cycle D" }
+forward_expr = "Vout / Vin"
+inverse_var = "Vout"
+inverse_expr = "out * Vin"
+test_forward = { inputs = { Vout = 5.0, Vin = 12.0 }, expected = 0.4166667, rel_tol = 1e-5 }
+test_backward = { inputs = { Vin = 12.0 }, target = 0.4166667, expected = 5.0, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { Vout = 5.0, Vin = 0.0 } }
+test_bad_unit = { var = "Vin" }
+verified = true
+verified_at_commit = "sha256:73c8a5686136"
+
+[[equations]]
+id = "power.boost_vout"
+name = "Boost Converter Output Voltage (Ideal CCM)"
+domain = "power"
+formula = "Vout = Vin / (1 - D)"
+source = "Erickson & Maksimovic, Fundamentals of Power Electronics 3rd ed., Ch. 2.3"
+assumptions = "Ideal lossless boost converter in CCM."
+validity_range = "Vin >= 0, 0 <= D < 1"
+vars = { Vin = { unit = "V", dim = "voltage", desc = "Input voltage", min = 0.0 }, D = { unit = "1", dim = "dimensionless", desc = "Duty cycle", min = 0.0, max = 1.0, strict_max = true } }
+returns = { unit = "V", dim = "voltage", desc = "Output voltage" }
+forward_expr = "Vin / (1 - D)"
+inverse_var = "D"
+inverse_expr = "1 - Vin / out"
+test_forward = { inputs = { Vin = 5.0, D = 0.5 }, expected = 10.0, rel_tol = 1e-6 }
+test_backward = { inputs = { Vin = 5.0 }, target = 10.0, expected = 0.5, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Vin = 5.0, D = 1.0 } }
+test_bad_unit = { var = "D" }
+verified = true
+verified_at_commit = "sha256:73c8a5686136"
+
+[[equations]]
+id = "power.buck_inductor_ripple"
+name = "Buck Inductor Ripple Current"
+domain = "power"
+formula = "dIL = Vout * (1 - D) / (fsw * L)"
+source = "TI Application Note SLVA477B, Basic Calculation of a Buck Converter's Power Stage"
+assumptions = "CCM operation, steady-state switching."
+validity_range = "Vout >= 0, 0 <= D <= 1, fsw > 0, L > 0"
+vars = { Vout = { unit = "V", dim = "voltage", desc = "Output voltage", min = 0.0 }, D = { unit = "1", dim = "dimensionless", desc = "Duty cycle", min = 0.0, max = 1.0 }, fsw = { unit = "Hz", dim = "frequency", desc = "Switching frequency", min = 0.0, strict_min = true }, L = { unit = "H", dim = "inductance", desc = "Inductance", min = 0.0, strict_min = true } }
+returns = { unit = "A", dim = "current", desc = "Peak-to-peak inductor ripple current" }
+forward_expr = "Vout * (1 - D) / (fsw * L)"
+inverse_var = "L"
+inverse_expr = "Vout * (1 - D) / (fsw * out)"
+test_forward = { inputs = { Vout = 5.0, D = 0.5, fsw = 500000.0, L = 10e-6 }, expected = 0.5, rel_tol = 1e-6 }
+test_backward = { inputs = { Vout = 5.0, D = 0.5, fsw = 500000.0 }, target = 0.5, expected = 10e-6, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Vout = 5.0, D = 1.2, fsw = 500000.0, L = 10e-6 } }
+test_bad_unit = { var = "L" }
+verified = true
+verified_at_commit = "sha256:73c8a5686136"
+
+[[equations]]
+id = "power.buck_cap_ripple"
+name = "Buck Output Capacitor Voltage Ripple (Capacitive)"
+domain = "power"
+formula = "dVout = dIL / (8 * fsw * Cout)"
+source = "Erickson & Maksimovic, Fundamentals of Power Electronics 3rd ed., Ch. 2.2"
+assumptions = "Ideal capacitor (ESR = 0), triangular inductor current."
+validity_range = "dIL >= 0, fsw > 0, Cout > 0"
+vars = { dIL = { unit = "A", dim = "current", desc = "Inductor ripple pp", min = 0.0 }, fsw = { unit = "Hz", dim = "frequency", desc = "Switching frequency", min = 0.0, strict_min = true }, Cout = { unit = "F", dim = "capacitance", desc = "Output capacitance", min = 0.0, strict_min = true } }
+returns = { unit = "V", dim = "voltage", desc = "Peak-to-peak output ripple" }
+forward_expr = "dIL / (8 * fsw * Cout)"
+inverse_var = "Cout"
+inverse_expr = "dIL / (8 * fsw * out)"
+test_forward = { inputs = { dIL = 0.4, fsw = 500000.0, Cout = 10e-6 }, expected = 0.01, rel_tol = 1e-6 }
+test_backward = { inputs = { dIL = 0.4, fsw = 500000.0 }, target = 0.01, expected = 10e-6, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { dIL = 0.4, fsw = 0.0, Cout = 10e-6 } }
+test_bad_unit = { var = "Cout" }
+verified = true
+verified_at_commit = "sha256:73c8a5686136"
+
+[[equations]]
+id = "power.ldo_dissipation"
+name = "Linear Regulator Power Dissipation"
+domain = "power"
+formula = "Pd = (Vin - Vout) * Iload"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 9.3.1"
+assumptions = "Negligible quiescent current compared to load current."
+validity_range = "Iload >= 0"
+vars = { Vin = { unit = "V", dim = "voltage", desc = "Input voltage", min = 0.0 }, Vout = { unit = "V", dim = "voltage", desc = "Output voltage", min = 0.0 }, Iload = { unit = "A", dim = "current", desc = "Load current", min = 0.0 } }
+returns = { unit = "W", dim = "power", desc = "Heat dissipated in regulator" }
+forward_expr = "(Vin - Vout) * Iload"
+inverse_var = "Iload"
+inverse_expr = "out / (Vin - Vout)"
+test_forward = { inputs = { Vin = 12.0, Vout = 5.0, Iload = 0.5 }, expected = 3.5, rel_tol = 1e-6 }
+test_backward = { inputs = { Vin = 12.0, Vout = 5.0 }, target = 3.5, expected = 0.5, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Vin = 12.0, Vout = 5.0, Iload = -0.1 } }
+test_bad_unit = { var = "Iload" }
+verified = true
+verified_at_commit = "sha256:73c8a5686136"
+
+[[equations]]
+id = "power.efficiency"
+name = "Converter Power Efficiency"
+domain = "power"
+formula = "eta = Pout / Pin"
+source = "Erickson & Maksimovic, Fundamentals of Power Electronics 3rd ed., Ch. 1"
+assumptions = "Steady-state power transfer."
+validity_range = "Pout >= 0, Pin > 0"
+vars = { Pout = { unit = "W", dim = "power", desc = "Output power", min = 0.0 }, Pin = { unit = "W", dim = "power", desc = "Input power", min = 0.0, strict_min = true } }
+returns = { unit = "1", dim = "dimensionless", desc = "Efficiency ratio" }
+forward_expr = "Pout / Pin"
+inverse_var = "Pin"
+inverse_expr = "Pout / out"
+test_forward = { inputs = { Pout = 9.0, Pin = 10.0 }, expected = 0.9, rel_tol = 1e-6 }
+test_backward = { inputs = { Pout = 9.0 }, target = 0.9, expected = 10.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Pout = 9.0, Pin = 0.0 } }
+test_bad_unit = { var = "Pin" }
+verified = true
+verified_at_commit = "sha256:73c8a5686136"
+
+[[equations]]
+id = "power.inductor_energy"
+name = "Stored Inductor Energy"
+domain = "power"
+formula = "E = 0.5 * L * I^2"
+source = "Alexander & Sadiku, Fundamentals of Electric Circuits 6th ed., Ch. 6.4"
+assumptions = "Linear unsaturated core."
+validity_range = "L > 0, I >= 0"
+vars = { L = { unit = "H", dim = "inductance", desc = "Inductance", min = 0.0, strict_min = true }, I = { unit = "A", dim = "current", desc = "Current", min = 0.0 } }
+returns = { unit = "J", dim = "energy", desc = "Stored magnetic energy" }
+forward_expr = "0.5 * L * I**2"
+inverse_var = "I"
+inverse_expr = "sqrt(2 * out / L)"
+test_forward = { inputs = { L = 1e-3, I = 2.0 }, expected = 0.002, rel_tol = 1e-6 }
+test_backward = { inputs = { L = 1e-3 }, target = 0.002, expected = 2.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { L = 0.0, I = 2.0 } }
+test_bad_unit = { var = "L" }
+verified = true
+verified_at_commit = "sha256:73c8a5686136"
+
+[[equations]]
+id = "power.capacitor_energy"
+name = "Stored Capacitor Energy"
+domain = "power"
+formula = "E = 0.5 * C * V^2"
+source = "Alexander & Sadiku, Fundamentals of Electric Circuits 6th ed., Ch. 6.2"
+assumptions = "Ideal linear dielectric capacitor."
+validity_range = "C > 0, V >= 0"
+vars = { C = { unit = "F", dim = "capacitance", desc = "Capacitance", min = 0.0, strict_min = true }, V = { unit = "V", dim = "voltage", desc = "Voltage", min = 0.0 } }
+returns = { unit = "J", dim = "energy", desc = "Stored electric energy" }
+forward_expr = "0.5 * C * V**2"
+inverse_var = "V"
+inverse_expr = "sqrt(2 * out / C)"
+test_forward = { inputs = { C = 100e-6, V = 10.0 }, expected = 0.005, rel_tol = 1e-6 }
+test_backward = { inputs = { C = 100e-6 }, target = 0.005, expected = 10.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { C = 0.0, V = 10.0 } }
+test_bad_unit = { var = "V" }
+verified = true
+verified_at_commit = "sha256:73c8a5686136"

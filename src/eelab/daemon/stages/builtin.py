@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import itertools
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from pathlib import Path
 
 from eelab.daemon.stages.base import atomic_write_text
 from eelab.physics.cycle.analyze import analyze as cycle_analyze
@@ -60,6 +61,18 @@ class _DeterministicStageExecutor:
             deterministic=True,
             tool_version=self._tool_version,
         )
+
+    def get_dynamic_deps(self, request: StageRequest) -> Sequence[Path]:
+        return ()
+
+    def get_tool_identity(self) -> str:
+        return f"{self._stage_name}:{self._tool_version}"
+
+    def get_config_files(self) -> Sequence[Path]:
+        return ()
+
+    def get_model_lib_dirs(self) -> Sequence[Path]:
+        return ()
 
 
 class NondeterministicTestExecutor:
