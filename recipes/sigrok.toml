@@ -1,0 +1,5 @@
+name = "sigrok"
+display_name = "sigrok-cli"
+executables = ["sigrok-cli"]
+extensions = [".sr", ".vcd"]
+install_hint = "winget install sigrok.sigrok-cli"

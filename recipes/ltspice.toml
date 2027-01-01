@@ -1,0 +1,5 @@
+name = "ltspice"
+display_name = "LTspice"
+executables = ["LTspice", "XVIIx64"]
+extensions = [".asc", ".asy", ".net", ".raw"]
+install_hint = "winget install AnalogDevices.LTspice"

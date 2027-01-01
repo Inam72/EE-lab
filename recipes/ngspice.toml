@@ -1,0 +1,5 @@
+name = "ngspice"
+display_name = "ngspice"
+executables = ["ngspice"]
+extensions = [".cir", ".sp", ".net"]
+install_hint = "winget install ngspice.ngspice"

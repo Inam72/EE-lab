@@ -1,0 +1,5 @@
+name = "matlab"
+display_name = "MATLAB"
+executables = ["matlab"]
+extensions = [".m", ".slx", ".mat"]
+install_hint = "https://www.mathworks.com/downloads"

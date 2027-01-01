@@ -1,0 +1,5 @@
+name = "scikit-rf"
+display_name = "scikit-rf"
+executables = ["python"]
+extensions = [".s1p", ".s2p", ".s4p"]
+install_hint = "pip install scikit-rf"
