@@ -1,0 +1,161 @@
+# Digital Logic & Timing Equations
+
+[[equations]]
+id = "digital.cmos_dynamic_power"
+name = "CMOS Dynamic Switching Power"
+domain = "digital"
+formula = "P_dyn = alpha * C * V^2 * f"
+source = "Weste & Harris, CMOS VLSI Design 4th ed., Ch. 5.1"
+assumptions = "Full-swing CMOS charging/discharging load capacitance C."
+validity_range = "0 <= alpha <= 1, C > 0, V >= 0, f >= 0"
+vars = { alpha = { unit = "1", dim = "dimensionless", desc = "Activity factor", min = 0.0, max = 1.0 }, C = { unit = "F", dim = "capacitance", desc = "Load capacitance", min = 0.0, strict_min = true }, V = { unit = "V", dim = "voltage", desc = "Supply voltage", min = 0.0 }, f = { unit = "Hz", dim = "frequency", desc = "Clock frequency", min = 0.0 } }
+returns = { unit = "W", dim = "power", desc = "Dynamic power" }
+forward_expr = "alpha * C * V**2 * f"
+inverse_var = "f"
+inverse_expr = "out / (alpha * C * V**2)"
+test_forward = { inputs = { alpha = 0.5, C = 10e-12, V = 3.3, f = 100e6 }, expected = 0.005445, rel_tol = 1e-6 }
+test_backward = { inputs = { alpha = 0.5, C = 10e-12, V = 3.3 }, target = 0.005445, expected = 100e6, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { alpha = 1.5, C = 10e-12, V = 3.3, f = 100e6 } }
+test_bad_unit = { var = "V" }
+verified = true
+verified_at_commit = "sha256:be6dc5d072ad"
+
+[[equations]]
+id = "digital.noise_margin_high"
+name = "Logic High Noise Margin"
+domain = "digital"
+formula = "NMH = Voh_min - Vih_min"
+source = "Wakerly, Digital Design 5th ed., Ch. 3.5"
+assumptions = "Compatible logic family voltage thresholds."
+validity_range = "Voh_min >= 0, Vih_min >= 0"
+vars = { Voh_min = { unit = "V", dim = "voltage", desc = "Driver min high output", min = 0.0 }, Vih_min = { unit = "V", dim = "voltage", desc = "Receiver min high input", min = 0.0 } }
+returns = { unit = "V", dim = "voltage", desc = "High noise margin" }
+forward_expr = "Voh_min - Vih_min"
+inverse_var = "Voh_min"
+inverse_expr = "out + Vih_min"
+test_forward = { inputs = { Voh_min = 2.9, Vih_min = 2.0 }, expected = 0.9, rel_tol = 1e-6 }
+test_backward = { inputs = { Vih_min = 2.0 }, target = 0.9, expected = 2.9, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Voh_min = -1.0, Vih_min = 2.0 } }
+test_bad_unit = { var = "Voh_min" }
+verified = true
+verified_at_commit = "sha256:be6dc5d072ad"
+
+[[equations]]
+id = "digital.noise_margin_low"
+name = "Logic Low Noise Margin"
+domain = "digital"
+formula = "NML = Vil_max - Vol_max"
+source = "Wakerly, Digital Design 5th ed., Ch. 3.5"
+assumptions = "Compatible logic family voltage thresholds."
+validity_range = "Vil_max >= 0, Vol_max >= 0"
+vars = { Vil_max = { unit = "V", dim = "voltage", desc = "Receiver max low input", min = 0.0 }, Vol_max = { unit = "V", dim = "voltage", desc = "Driver max low output", min = 0.0 } }
+returns = { unit = "V", dim = "voltage", desc = "Low noise margin" }
+forward_expr = "Vil_max - Vol_max"
+inverse_var = "Vil_max"
+inverse_expr = "out + Vol_max"
+test_forward = { inputs = { Vil_max = 0.8, Vol_max = 0.4 }, expected = 0.4, rel_tol = 1e-6 }
+test_backward = { inputs = { Vol_max = 0.4 }, target = 0.4, expected = 0.8, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Vil_max = 0.8, Vol_max = -0.2 } }
+test_bad_unit = { var = "Vol_max" }
+verified = true
+verified_at_commit = "sha256:be6dc5d072ad"
+
+[[equations]]
+id = "digital.max_clock_freq"
+name = "Maximum Synchronous Clock Frequency"
+domain = "digital"
+formula = "f_max = 1 / (t_cq + t_comb + t_su)"
+source = "Weste & Harris, CMOS VLSI Design 4th ed., Ch. 10.2"
+assumptions = "Zero clock skew and jitter."
+validity_range = "t_cq >= 0, t_comb >= 0, t_su >= 0, sum > 0"
+vars = { t_cq = { unit = "s", dim = "time", desc = "Clock-to-Q delay", min = 0.0 }, t_comb = { unit = "s", dim = "time", desc = "Combinational delay", min = 0.0 }, t_su = { unit = "s", dim = "time", desc = "Setup time", min = 0.0, strict_min = true } }
+returns = { unit = "Hz", dim = "frequency", desc = "Max clock frequency" }
+forward_expr = "1 / (t_cq + t_comb + t_su)"
+inverse_var = "t_comb"
+inverse_expr = "(1 / out) - t_cq - t_su"
+test_forward = { inputs = { t_cq = 2e-9, t_comb = 6e-9, t_su = 2e-9 }, expected = 1e8, rel_tol = 1e-6 }
+test_backward = { inputs = { t_cq = 2e-9, t_su = 2e-9 }, target = 1e8, expected = 6e-9, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { t_cq = 2e-9, t_comb = 6e-9, t_su = 0.0 } }
+test_bad_unit = { var = "t_comb" }
+verified = true
+verified_at_commit = "sha256:be6dc5d072ad"
+
+[[equations]]
+id = "digital.elmore_rc_delay"
+name = "Single-Stage RC Propagation Delay (50%)"
+domain = "digital"
+formula = "t_pd = ln(2) * R * C"
+source = "Rabaey, Digital Integrated Circuits 2nd ed., Ch. 4.3"
+assumptions = "Lumped first-order RC step transition to 50% threshold."
+validity_range = "R > 0, C > 0"
+vars = { R = { unit = "ohm", dim = "resistance", desc = "Drive resistance", min = 0.0, strict_min = true }, C = { unit = "F", dim = "capacitance", desc = "Load capacitance", min = 0.0, strict_min = true } }
+returns = { unit = "s", dim = "time", desc = "50% propagation delay" }
+forward_expr = "log(2) * R * C"
+inverse_var = "R"
+inverse_expr = "out / (log(2) * C)"
+test_forward = { inputs = { R = 100.0, C = 10e-12 }, expected = 6.93147e-10, rel_tol = 1e-5 }
+test_backward = { inputs = { C = 10e-12 }, target = 6.93147e-10, expected = 100.0, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { R = 0.0, C = 10e-12 } }
+test_bad_unit = { var = "R" }
+verified = true
+verified_at_commit = "sha256:be6dc5d072ad"
+
+[[equations]]
+id = "digital.i2c_pullup_max"
+name = "I2C Maximum Pull-Up Resistance"
+domain = "digital"
+formula = "R_max = t_r / (0.8473 * C_bus)"
+source = "NXP UM10204, I2C-bus Specification Rev. 7.0, Sec. 7.1"
+assumptions = "Rise time from 0.3*VDD to 0.7*VDD; ln(0.7/0.3) = 0.847298."
+validity_range = "t_r > 0, C_bus > 0"
+vars = { t_r = { unit = "s", dim = "time", desc = "Max allowed rise time", min = 0.0, strict_min = true }, C_bus = { unit = "F", dim = "capacitance", desc = "Total bus capacitance", min = 0.0, strict_min = true } }
+returns = { unit = "ohm", dim = "resistance", desc = "Max pull-up resistor" }
+forward_expr = "t_r / (0.8473 * C_bus)"
+inverse_var = "C_bus"
+inverse_expr = "t_r / (0.8473 * out)"
+test_forward = { inputs = { t_r = 300e-9, C_bus = 100e-12 }, expected = 3540.658, rel_tol = 1e-4 }
+test_backward = { inputs = { t_r = 300e-9 }, target = 3540.658, expected = 100e-12, rel_tol = 1e-4 }
+test_out_of_domain = { inputs = { t_r = 0.0, C_bus = 100e-12 } }
+test_bad_unit = { var = "C_bus" }
+verified = true
+verified_at_commit = "sha256:be6dc5d072ad"
+
+[[equations]]
+id = "digital.pwm_avg_voltage"
+name = "Average PWM Output Voltage"
+domain = "digital"
+formula = "V_avg = D * Vhi"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 9.6"
+assumptions = "Ideal rectangular PWM between 0 and Vhi."
+validity_range = "0 <= D <= 1, Vhi >= 0"
+vars = { D = { unit = "1", dim = "dimensionless", desc = "Duty cycle", min = 0.0, max = 1.0 }, Vhi = { unit = "V", dim = "voltage", desc = "High rail voltage", min = 0.0 } }
+returns = { unit = "V", dim = "voltage", desc = "Average DC voltage" }
+forward_expr = "D * Vhi"
+inverse_var = "D"
+inverse_expr = "out / Vhi"
+test_forward = { inputs = { D = 0.25, Vhi = 5.0 }, expected = 1.25, rel_tol = 1e-6 }
+test_backward = { inputs = { Vhi = 5.0 }, target = 1.25, expected = 0.25, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { D = 1.1, Vhi = 5.0 } }
+test_bad_unit = { var = "D" }
+verified = true
+verified_at_commit = "sha256:be6dc5d072ad"
+
+[[equations]]
+id = "digital.ne555_astable_freq"
+name = "NE555 Astable Oscillation Frequency"
+domain = "digital"
+formula = "f = 1.44 / ((R1 + 2 * R2) * C)"
+source = "TI NE555 Precision Timers Datasheet (SLFS022I), Sec. 7.3.2"
+assumptions = "Standard astable circuit without steering diode; 1/ln(2) = 1.4427."
+validity_range = "R1 > 0, R2 > 0, C > 0"
+vars = { R1 = { unit = "ohm", dim = "resistance", desc = "Upper timing resistor", min = 0.0, strict_min = true }, R2 = { unit = "ohm", dim = "resistance", desc = "Discharge resistor", min = 0.0, strict_min = true }, C = { unit = "F", dim = "capacitance", desc = "Timing capacitor", min = 0.0, strict_min = true } }
+returns = { unit = "Hz", dim = "frequency", desc = "Output frequency" }
+forward_expr = "1.44 / ((R1 + 2 * R2) * C)"
+inverse_var = "C"
+inverse_expr = "1.44 / ((R1 + 2 * R2) * out)"
+test_forward = { inputs = { R1 = 1000.0, R2 = 10000.0, C = 10e-6 }, expected = 6.857143, rel_tol = 1e-4 }
+test_backward = { inputs = { R1 = 1000.0, R2 = 10000.0 }, target = 6.857143, expected = 10e-6, rel_tol = 1e-4 }
+test_out_of_domain = { inputs = { R1 = 1000.0, R2 = 10000.0, C = 0.0 } }
+test_bad_unit = { var = "R1" }
+verified = true
+verified_at_commit = "sha256:be6dc5d072ad"

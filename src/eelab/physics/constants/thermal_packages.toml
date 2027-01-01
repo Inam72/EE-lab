@@ -1,0 +1,43 @@
+# Typical junction-to-ambient (R_theta_ja) and junction-to-case (R_theta_jc) thermal resistance values
+
+[packages.TO_92]
+theta_ja_k_per_w = 200.0
+theta_jc_k_per_w = 83.3
+max_tj_c = 150.0
+source = "ON Semiconductor 2N3904 Datasheet / JEDEC JESD51"
+
+[packages.SOT_23]
+theta_ja_k_per_w = 310.0
+theta_jc_k_per_w = 130.0
+max_tj_c = 150.0
+source = "TI Package Thermal Metrics (SLMA002)"
+
+[packages.SOIC_8]
+theta_ja_k_per_w = 120.0
+theta_jc_k_per_w = 45.0
+max_tj_c = 150.0
+source = "TI LM358 / JEDEC JESD51-7"
+
+[packages.DIP_8]
+theta_ja_k_per_w = 100.0
+theta_jc_k_per_w = 40.0
+max_tj_c = 150.0
+source = "TI LM358 / NE555 Package Thermal Data"
+
+[packages.TO_220]
+theta_ja_k_per_w = 62.5
+theta_jc_k_per_w = 1.5
+max_tj_c = 175.0
+source = "JEDEC JESD51 / Typical Linear Regulator Datasheet"
+
+[packages.QFN_16]
+theta_ja_k_per_w = 45.0
+theta_jc_k_per_w = 10.0
+max_tj_c = 150.0
+source = "TI Package Thermal Metrics (SLMA002)"
+
+[packages.DPAK_TO_252]
+theta_ja_k_per_w = 50.0
+theta_jc_k_per_w = 2.5
+max_tj_c = 175.0
+source = "JEDEC JESD51-7"

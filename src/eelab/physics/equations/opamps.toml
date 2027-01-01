@@ -1,0 +1,161 @@
+# Operational Amplifier Equations
+
+[[equations]]
+id = "opamps.inverting_gain"
+name = "Inverting Amplifier Closed-Loop Gain Magnitude"
+domain = "opamps"
+formula = "|Av| = Rf / Rin"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 4.2.2"
+assumptions = "Ideal op-amp, infinite open-loop gain, negative feedback active."
+validity_range = "Rf > 0, Rin > 0"
+vars = { Rf = { unit = "ohm", dim = "resistance", desc = "Feedback resistor", min = 0.0, strict_min = true }, Rin = { unit = "ohm", dim = "resistance", desc = "Input resistor", min = 0.0, strict_min = true } }
+returns = { unit = "1", dim = "dimensionless", desc = "Voltage gain magnitude" }
+forward_expr = "Rf / Rin"
+inverse_var = "Rf"
+inverse_expr = "out * Rin"
+test_forward = { inputs = { Rf = 10000.0, Rin = 1000.0 }, expected = 10.0, rel_tol = 1e-6 }
+test_backward = { inputs = { Rin = 1000.0 }, target = 10.0, expected = 10000.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Rf = 10000.0, Rin = 0.0 } }
+test_bad_unit = { var = "Rf" }
+verified = true
+verified_at_commit = "sha256:58debb38ef4e"
+
+[[equations]]
+id = "opamps.noninverting_gain"
+name = "Non-Inverting Amplifier Closed-Loop Gain"
+domain = "opamps"
+formula = "Av = 1 + Rf / Rg"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 4.2.3"
+assumptions = "Ideal op-amp in negative feedback."
+validity_range = "Rf >= 0, Rg > 0"
+vars = { Rf = { unit = "ohm", dim = "resistance", desc = "Feedback resistor", min = 0.0 }, Rg = { unit = "ohm", dim = "resistance", desc = "Gain resistor to ground", min = 0.0, strict_min = true } }
+returns = { unit = "1", dim = "dimensionless", desc = "Voltage gain" }
+forward_expr = "1 + Rf / Rg"
+inverse_var = "Rf"
+inverse_expr = "(out - 1) * Rg"
+test_forward = { inputs = { Rf = 9000.0, Rg = 1000.0 }, expected = 10.0, rel_tol = 1e-6 }
+test_backward = { inputs = { Rg = 1000.0 }, target = 10.0, expected = 9000.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Rf = 9000.0, Rg = 0.0 } }
+test_bad_unit = { var = "Rg" }
+verified = true
+verified_at_commit = "sha256:58debb38ef4e"
+
+[[equations]]
+id = "opamps.gbw_closed_loop_bw"
+name = "Closed-Loop Bandwidth from GBW"
+domain = "opamps"
+formula = "f_cl = GBW / Av"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 2.7"
+assumptions = "Dominant-pole compensated op-amp; Av is noise gain >= 1."
+validity_range = "GBW > 0, Av >= 1"
+vars = { GBW = { unit = "Hz", dim = "frequency", desc = "Gain-bandwidth product", min = 0.0, strict_min = true }, Av = { unit = "1", dim = "dimensionless", desc = "Noise gain", min = 1.0 } }
+returns = { unit = "Hz", dim = "frequency", desc = "Closed-loop -3dB bandwidth" }
+forward_expr = "GBW / Av"
+inverse_var = "Av"
+inverse_expr = "GBW / out"
+test_forward = { inputs = { GBW = 1e6, Av = 10.0 }, expected = 1e5, rel_tol = 1e-6 }
+test_backward = { inputs = { GBW = 1e6 }, target = 1e5, expected = 10.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { GBW = 1e6, Av = 0.5 } }
+test_bad_unit = { var = "GBW" }
+verified = true
+verified_at_commit = "sha256:58debb38ef4e"
+
+[[equations]]
+id = "opamps.full_power_bw"
+name = "Full-Power Bandwidth from Slew Rate"
+domain = "opamps"
+formula = "f_fp = SR / (2 * pi * Vpk)"
+source = "TI Application Note SBOA092B, Op Amp Slew Rate"
+assumptions = "Sinusoidal output swing of peak amplitude Vpk."
+validity_range = "SR > 0, Vpk > 0"
+vars = { SR = { unit = "V/s", dim = "slew_rate", desc = "Slew rate (V/s)", min = 0.0, strict_min = true }, Vpk = { unit = "V", dim = "voltage", desc = "Peak output swing", min = 0.0, strict_min = true } }
+returns = { unit = "Hz", dim = "frequency", desc = "Full-power bandwidth" }
+forward_expr = "SR / (2 * pi * Vpk)"
+inverse_var = "SR"
+inverse_expr = "2 * pi * Vpk * out"
+test_forward = { inputs = { SR = 5e5, Vpk = 10.0 }, expected = 7957.74715, rel_tol = 1e-5 }
+test_backward = { inputs = { Vpk = 10.0 }, target = 7957.74715, expected = 5e5, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { SR = 5e5, Vpk = 0.0 } }
+test_bad_unit = { var = "Vpk" }
+verified = true
+verified_at_commit = "sha256:58debb38ef4e"
+
+[[equations]]
+id = "opamps.slew_rate_req"
+name = "Required Slew Rate for Sine Output"
+domain = "opamps"
+formula = "SR = 2 * pi * f * Vpk"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 4.3.2"
+assumptions = "Undistorted sinusoidal output at frequency f."
+validity_range = "f > 0, Vpk > 0"
+vars = { f = { unit = "Hz", dim = "frequency", desc = "Signal frequency", min = 0.0, strict_min = true }, Vpk = { unit = "V", dim = "voltage", desc = "Peak voltage", min = 0.0, strict_min = true } }
+returns = { unit = "V/s", dim = "slew_rate", desc = "Minimum slew rate" }
+forward_expr = "2 * pi * f * Vpk"
+inverse_var = "f"
+inverse_expr = "out / (2 * pi * Vpk)"
+test_forward = { inputs = { f = 20000.0, Vpk = 5.0 }, expected = 628318.5307, rel_tol = 1e-5 }
+test_backward = { inputs = { Vpk = 5.0 }, target = 628318.5307, expected = 20000.0, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { f = 0.0, Vpk = 5.0 } }
+test_bad_unit = { var = "f" }
+verified = true
+verified_at_commit = "sha256:58debb38ef4e"
+
+[[equations]]
+id = "opamps.output_offset"
+name = "Input Offset Voltage Referred to Output"
+domain = "opamps"
+formula = "Vout_os = Vos * (1 + Rf / Rg)"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 2.6"
+assumptions = "Zero input signal, negligible bias current."
+validity_range = "Rf >= 0, Rg > 0"
+vars = { Vos = { unit = "V", dim = "voltage", desc = "Input offset voltage" }, Rf = { unit = "ohm", dim = "resistance", desc = "Feedback resistor", min = 0.0 }, Rg = { unit = "ohm", dim = "resistance", desc = "Gain resistor", min = 0.0, strict_min = true } }
+returns = { unit = "V", dim = "voltage", desc = "Output offset voltage" }
+forward_expr = "Vos * (1 + Rf / Rg)"
+inverse_var = "Vos"
+inverse_expr = "out / (1 + Rf / Rg)"
+test_forward = { inputs = { Vos = 0.002, Rf = 9000.0, Rg = 1000.0 }, expected = 0.02, rel_tol = 1e-6 }
+test_backward = { inputs = { Rf = 9000.0, Rg = 1000.0 }, target = 0.02, expected = 0.002, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Vos = 0.002, Rf = 9000.0, Rg = -1.0 } }
+test_bad_unit = { var = "Vos" }
+verified = true
+verified_at_commit = "sha256:58debb38ef4e"
+
+[[equations]]
+id = "opamps.cmrr_db"
+name = "CMRR in Decibels"
+domain = "opamps"
+formula = "CMRR_dB = 20 * log10(Ad / Acm)"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 4.3.1"
+assumptions = "Positive differential and common-mode gain magnitudes."
+validity_range = "Ad > 0, Acm > 0"
+vars = { Ad = { unit = "1", dim = "dimensionless", desc = "Differential gain", min = 0.0, strict_min = true }, Acm = { unit = "1", dim = "dimensionless", desc = "Common-mode gain", min = 0.0, strict_min = true } }
+returns = { unit = "dB", dim = "dimensionless", desc = "Common-mode rejection ratio" }
+forward_expr = "20 * log10(Ad / Acm)"
+inverse_var = "Ad"
+inverse_expr = "Acm * 10**(out / 20)"
+test_forward = { inputs = { Ad = 10000.0, Acm = 1.0 }, expected = 80.0, rel_tol = 1e-6 }
+test_backward = { inputs = { Acm = 1.0 }, target = 80.0, expected = 10000.0, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { Ad = 10000.0, Acm = 0.0 } }
+test_bad_unit = { var = "Ad" }
+verified = true
+verified_at_commit = "sha256:58debb38ef4e"
+
+[[equations]]
+id = "opamps.tia_vout"
+name = "Transimpedance Amplifier Output"
+domain = "opamps"
+formula = "Vout = Iin * Rf"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 4.3.1"
+assumptions = "Ideal op-amp virtual ground at inverting input (magnitude)."
+validity_range = "Rf > 0"
+vars = { Iin = { unit = "A", dim = "current", desc = "Input current magnitude", min = 0.0 }, Rf = { unit = "ohm", dim = "resistance", desc = "Feedback resistor", min = 0.0, strict_min = true } }
+returns = { unit = "V", dim = "voltage", desc = "Output voltage magnitude" }
+forward_expr = "Iin * Rf"
+inverse_var = "Rf"
+inverse_expr = "out / Iin"
+test_forward = { inputs = { Iin = 1e-4, Rf = 10000.0 }, expected = 1.0, rel_tol = 1e-6 }
+test_backward = { inputs = { Iin = 1e-4 }, target = 1.0, expected = 10000.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Iin = 1e-4, Rf = 0.0 } }
+test_bad_unit = { var = "Iin" }
+verified = true
+verified_at_commit = "sha256:58debb38ef4e"

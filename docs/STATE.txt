@@ -178,3 +178,5 @@
 2027-01-01T16:58:30Z | FILE | src/cli/main.py | COMPLETE
 2027-01-01T16:58:30Z | FILE | pyproject.toml | COMPLETE
 2027-01-01T16:59:04Z | VERIFY | bit4-pytest+mypy+ruff+checks | PASS
+2027-01-01T17:02:12Z | FILE | src/eelab/physics (bit3 zip import) | COMPLETE
+2027-01-01T17:02:28Z | VERIFY | bit3-pytest+checks | PASS

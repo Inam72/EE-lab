@@ -1,0 +1,161 @@
+# Passive and Active Filter Equations
+
+[[equations]]
+id = "filters.rc_tau"
+name = "RC Time Constant"
+domain = "filters"
+formula = "tau = R * C"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 1.4.2"
+assumptions = "Ideal lumped resistor and capacitor."
+validity_range = "R > 0, C > 0"
+vars = { R = { unit = "ohm", dim = "resistance", desc = "Resistance", min = 0.0, strict_min = true }, C = { unit = "F", dim = "capacitance", desc = "Capacitance", min = 0.0, strict_min = true } }
+returns = { unit = "s", dim = "time", desc = "Time constant" }
+forward_expr = "R * C"
+inverse_var = "C"
+inverse_expr = "out / R"
+test_forward = { inputs = { R = 10000.0, C = 100e-9 }, expected = 0.001, rel_tol = 1e-6 }
+test_backward = { inputs = { R = 10000.0 }, target = 0.001, expected = 100e-9, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { R = 10000.0, C = 0.0 } }
+test_bad_unit = { var = "R" }
+verified = true
+verified_at_commit = "sha256:ff8780e5a811"
+
+[[equations]]
+id = "filters.rc_cutoff"
+name = "First-Order RC -3dB Cutoff Frequency"
+domain = "filters"
+formula = "fc = 1 / (2 * pi * R * C)"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 1.7.2"
+assumptions = "Unloaded first-order RC network."
+validity_range = "R > 0, C > 0"
+vars = { R = { unit = "ohm", dim = "resistance", desc = "Resistance", min = 0.0, strict_min = true }, C = { unit = "F", dim = "capacitance", desc = "Capacitance", min = 0.0, strict_min = true } }
+returns = { unit = "Hz", dim = "frequency", desc = "-3 dB corner frequency" }
+forward_expr = "1 / (2 * pi * R * C)"
+inverse_var = "R"
+inverse_expr = "1 / (2 * pi * C * out)"
+test_forward = { inputs = { R = 10000.0, C = 100e-9 }, expected = 159.154943, rel_tol = 1e-5 }
+test_backward = { inputs = { C = 100e-9 }, target = 159.154943, expected = 10000.0, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { R = 0.0, C = 100e-9 } }
+test_bad_unit = { var = "C" }
+verified = true
+verified_at_commit = "sha256:ff8780e5a811"
+
+[[equations]]
+id = "filters.rc_rise_time"
+name = "RC 10%-90% Rise Time"
+domain = "filters"
+formula = "tr = 2.19722458 * R * C"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 1.4.2"
+assumptions = "Step input into first-order RC low-pass; ln(9) = 2.19722458."
+validity_range = "R > 0, C > 0"
+vars = { R = { unit = "ohm", dim = "resistance", desc = "Resistance", min = 0.0, strict_min = true }, C = { unit = "F", dim = "capacitance", desc = "Capacitance", min = 0.0, strict_min = true } }
+returns = { unit = "s", dim = "time", desc = "10%-90% rise time" }
+forward_expr = "log(9) * R * C"
+inverse_var = "C"
+inverse_expr = "out / (log(9) * R)"
+test_forward = { inputs = { R = 10000.0, C = 100e-9 }, expected = 0.002197225, rel_tol = 1e-5 }
+test_backward = { inputs = { R = 10000.0 }, target = 0.002197225, expected = 100e-9, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { R = -10.0, C = 100e-9 } }
+test_bad_unit = { var = "R" }
+verified = true
+verified_at_commit = "sha256:ff8780e5a811"
+
+[[equations]]
+id = "filters.rc_lowpass_mag"
+name = "First-Order RC Low-Pass Magnitude"
+domain = "filters"
+formula = "|H(f)| = 1 / sqrt(1 + (f / fc)^2)"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 1.5"
+assumptions = "Ideal unloaded first-order low-pass filter."
+validity_range = "f >= 0, fc > 0"
+vars = { f = { unit = "Hz", dim = "frequency", desc = "Signal frequency", min = 0.0 }, fc = { unit = "Hz", dim = "frequency", desc = "Cutoff frequency", min = 0.0, strict_min = true } }
+returns = { unit = "1", dim = "dimensionless", desc = "Magnitude response" }
+forward_expr = "1 / sqrt(1 + (f / fc)**2)"
+inverse_var = "fc"
+inverse_expr = "f / sqrt((1 / out)**2 - 1)"
+test_forward = { inputs = { f = 1000.0, fc = 1000.0 }, expected = 0.70710678, rel_tol = 1e-5 }
+test_backward = { inputs = { f = 1000.0 }, target = 0.70710678, expected = 1000.0, rel_tol = 1e-4 }
+test_out_of_domain = { inputs = { f = 1000.0, fc = 0.0 } }
+test_bad_unit = { var = "f" }
+verified = true
+verified_at_commit = "sha256:ff8780e5a811"
+
+[[equations]]
+id = "filters.rc_highpass_mag"
+name = "First-Order RC High-Pass Magnitude"
+domain = "filters"
+formula = "|H(f)| = (f/fc) / sqrt(1 + (f/fc)^2)"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 1.5"
+assumptions = "Ideal unloaded first-order high-pass filter."
+validity_range = "f >= 0, fc > 0"
+vars = { f = { unit = "Hz", dim = "frequency", desc = "Signal frequency", min = 0.0 }, fc = { unit = "Hz", dim = "frequency", desc = "Cutoff frequency", min = 0.0, strict_min = true } }
+returns = { unit = "1", dim = "dimensionless", desc = "Magnitude response" }
+forward_expr = "(f / fc) / sqrt(1 + (f / fc)**2)"
+inverse_var = "fc"
+inverse_expr = "f * sqrt(1 - out**2) / out"
+test_forward = { inputs = { f = 1000.0, fc = 1000.0 }, expected = 0.70710678, rel_tol = 1e-5 }
+test_backward = { inputs = { f = 1000.0 }, target = 0.70710678, expected = 1000.0, rel_tol = 1e-4 }
+test_out_of_domain = { inputs = { f = -1.0, fc = 1000.0 } }
+test_bad_unit = { var = "fc" }
+verified = true
+verified_at_commit = "sha256:ff8780e5a811"
+
+[[equations]]
+id = "filters.rl_cutoff"
+name = "First-Order RL -3dB Cutoff Frequency"
+domain = "filters"
+formula = "fc = R / (2 * pi * L)"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 1.7.4"
+assumptions = "Ideal linear resistor and inductor."
+validity_range = "R > 0, L > 0"
+vars = { R = { unit = "ohm", dim = "resistance", desc = "Resistance", min = 0.0, strict_min = true }, L = { unit = "H", dim = "inductance", desc = "Inductance", min = 0.0, strict_min = true } }
+returns = { unit = "Hz", dim = "frequency", desc = "Cutoff frequency" }
+forward_expr = "R / (2 * pi * L)"
+inverse_var = "L"
+inverse_expr = "R / (2 * pi * out)"
+test_forward = { inputs = { R = 100.0, L = 0.01 }, expected = 1591.54943, rel_tol = 1e-5 }
+test_backward = { inputs = { R = 100.0 }, target = 1591.54943, expected = 0.01, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { R = 100.0, L = 0.0 } }
+test_bad_unit = { var = "L" }
+verified = true
+verified_at_commit = "sha256:ff8780e5a811"
+
+[[equations]]
+id = "filters.rlc_series_q"
+name = "Series RLC Quality Factor"
+domain = "filters"
+formula = "Q = (1 / R) * sqrt(L / C)"
+source = "Alexander & Sadiku, Fundamentals of Electric Circuits 6th ed., Ch. 14.5"
+assumptions = "Series linear RLC resonator."
+validity_range = "R > 0, L > 0, C > 0"
+vars = { R = { unit = "ohm", dim = "resistance", desc = "Resistance", min = 0.0, strict_min = true }, L = { unit = "H", dim = "inductance", desc = "Inductance", min = 0.0, strict_min = true }, C = { unit = "F", dim = "capacitance", desc = "Capacitance", min = 0.0, strict_min = true } }
+returns = { unit = "1", dim = "dimensionless", desc = "Quality factor Q" }
+forward_expr = "(1 / R) * sqrt(L / C)"
+inverse_var = "R"
+inverse_expr = "(1 / out) * sqrt(L / C)"
+test_forward = { inputs = { R = 10.0, L = 1e-3, C = 1e-6 }, expected = 3.16227766, rel_tol = 1e-5 }
+test_backward = { inputs = { L = 1e-3, C = 1e-6 }, target = 3.16227766, expected = 10.0, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { R = 0.0, L = 1e-3, C = 1e-6 } }
+test_bad_unit = { var = "C" }
+verified = true
+verified_at_commit = "sha256:ff8780e5a811"
+
+[[equations]]
+id = "filters.sallen_key_f0"
+name = "Equal-Component Sallen-Key Cutoff"
+domain = "filters"
+formula = "f0 = 1 / (2 * pi * R * C)"
+source = "TI Application Note SLOA024B, Analysis of the Sallen-Key Architecture"
+assumptions = "R1=R2=R, C1=C2=C, ideal op-amp."
+validity_range = "R > 0, C > 0"
+vars = { R = { unit = "ohm", dim = "resistance", desc = "Filter resistor", min = 0.0, strict_min = true }, C = { unit = "F", dim = "capacitance", desc = "Filter capacitor", min = 0.0, strict_min = true } }
+returns = { unit = "Hz", dim = "frequency", desc = "Natural frequency f0" }
+forward_expr = "1 / (2 * pi * R * C)"
+inverse_var = "C"
+inverse_expr = "1 / (2 * pi * R * out)"
+test_forward = { inputs = { R = 15915.494, C = 10e-9 }, expected = 1000.0, rel_tol = 1e-4 }
+test_backward = { inputs = { R = 15915.494 }, target = 1000.0, expected = 10e-9, rel_tol = 1e-4 }
+test_out_of_domain = { inputs = { R = 15915.494, C = -1e-9 } }
+test_bad_unit = { var = "R" }
+verified = true
+verified_at_commit = "sha256:ff8780e5a811"

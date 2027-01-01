@@ -1,0 +1,161 @@
+# Electromagnetics & RF Equations
+
+[[equations]]
+id = "em.wavelength"
+name = "EM Wavelength in Dielectric"
+domain = "em"
+formula = "lambda = c / (f * sqrt(er))"
+source = "Pozar, Microwave Engineering 4th ed., Ch. 1.4"
+assumptions = "Non-magnetic, low-loss homogeneous dielectric (mu_r = 1)."
+validity_range = "f > 0, er >= 1"
+vars = { f = { unit = "Hz", dim = "frequency", desc = "Frequency", min = 0.0, strict_min = true }, er = { unit = "1", dim = "dimensionless", desc = "Relative permittivity", min = 1.0 } }
+returns = { unit = "m", dim = "length", desc = "Wavelength" }
+forward_expr = "299792458.0 / (f * sqrt(er))"
+inverse_var = "f"
+inverse_expr = "299792458.0 / (out * sqrt(er))"
+test_forward = { inputs = { f = 2.4e9, er = 1.0 }, expected = 0.12491352, rel_tol = 1e-5 }
+test_backward = { inputs = { er = 1.0 }, target = 0.12491352, expected = 2.4e9, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { f = 2.4e9, er = 0.5 } }
+test_bad_unit = { var = "f" }
+verified = true
+verified_at_commit = "sha256:2f5f2c4d99d6"
+
+[[equations]]
+id = "em.phase_velocity"
+name = "Phase Velocity in Dielectric"
+domain = "em"
+formula = "v_p = c / sqrt(er)"
+source = "Pozar, Microwave Engineering 4th ed., Ch. 1.4"
+assumptions = "Non-magnetic low-loss medium."
+validity_range = "er >= 1"
+vars = { er = { unit = "1", dim = "dimensionless", desc = "Relative permittivity", min = 1.0 } }
+returns = { unit = "m/s", dim = "velocity", desc = "Phase velocity" }
+forward_expr = "299792458.0 / sqrt(er)"
+inverse_var = "er"
+inverse_expr = "(299792458.0 / out)**2"
+test_forward = { inputs = { er = 4.0 }, expected = 149896229.0, rel_tol = 1e-6 }
+test_backward = { inputs = {}, target = 149896229.0, expected = 4.0, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { er = 0.9 } }
+test_bad_unit = { var = "er" }
+verified = true
+verified_at_commit = "sha256:2f5f2c4d99d6"
+
+[[equations]]
+id = "em.skin_depth_copper"
+name = "Skin Depth in Copper"
+domain = "em"
+formula = "delta = sqrt(rho_cu / (pi * f * mu_0))"
+source = "Pozar, Microwave Engineering 4th ed., Ch. 1.4"
+assumptions = "Good conductor (copper rho=1.68e-8 ohm*m at 20 C, mu_r=1)."
+validity_range = "f > 0"
+vars = { f = { unit = "Hz", dim = "frequency", desc = "Frequency", min = 0.0, strict_min = true } }
+returns = { unit = "m", dim = "length", desc = "Skin depth" }
+forward_expr = "sqrt(1.68e-8 / (pi * f * 1.25663706212e-6))"
+inverse_var = "f"
+inverse_expr = "1.68e-8 / (pi * out**2 * 1.25663706212e-6)"
+test_forward = { inputs = { f = 1e6 }, expected = 6.5234e-5, rel_tol = 1e-3 }
+test_backward = { inputs = {}, target = 6.5234e-5, expected = 1e6, rel_tol = 1e-3 }
+test_out_of_domain = { inputs = { f = 0.0 } }
+test_bad_unit = { var = "f" }
+verified = true
+verified_at_commit = "sha256:2f5f2c4d99d6"
+
+[[equations]]
+id = "em.friis_path_loss_db"
+name = "Free-Space Path Loss (dB)"
+domain = "em"
+formula = "FSPL = 20*log10(d) + 20*log10(f) - 147.55"
+source = "Balanis, Antenna Theory 4th ed., Ch. 2.17"
+assumptions = "Far-field, isotropic antennas (0 dBi), vacuum."
+validity_range = "d > 0, f > 0"
+vars = { d = { unit = "m", dim = "length", desc = "Distance", min = 0.0, strict_min = true }, f = { unit = "Hz", dim = "frequency", desc = "Frequency", min = 0.0, strict_min = true } }
+returns = { unit = "dB", dim = "dimensionless", desc = "Path loss in dB" }
+forward_expr = "20 * log10(4 * pi * d * f / 299792458.0)"
+inverse_var = "d"
+inverse_expr = "(299792458.0 / (4 * pi * f)) * 10**(out / 20)"
+test_forward = { inputs = { d = 100.0, f = 2.4e9 }, expected = 80.0493, rel_tol = 1e-3 }
+test_backward = { inputs = { f = 2.4e9 }, target = 80.0493, expected = 100.0, rel_tol = 1e-3 }
+test_out_of_domain = { inputs = { d = 0.0, f = 2.4e9 } }
+test_bad_unit = { var = "d" }
+verified = true
+verified_at_commit = "sha256:2f5f2c4d99d6"
+
+[[equations]]
+id = "em.parallel_plate_cap"
+name = "Parallel-Plate Capacitance"
+domain = "em"
+formula = "C = eps_0 * er * A / d"
+source = "Griffiths, Introduction to Electrodynamics 4th ed., Ch. 2.5"
+assumptions = "Neglecting fringing fields (sqrt(A) >> d)."
+validity_range = "er >= 1, A > 0, d > 0"
+vars = { er = { unit = "1", dim = "dimensionless", desc = "Relative permittivity", min = 1.0 }, A = { unit = "m2", dim = "area", desc = "Plate area", min = 0.0, strict_min = true }, d = { unit = "m", dim = "length", desc = "Separation", min = 0.0, strict_min = true } }
+returns = { unit = "F", dim = "capacitance", desc = "Capacitance" }
+forward_expr = "8.8541878128e-12 * er * A / d"
+inverse_var = "d"
+inverse_expr = "8.8541878128e-12 * er * A / out"
+test_forward = { inputs = { er = 4.4, A = 1e-4, d = 1e-3 }, expected = 3.89584e-12, rel_tol = 1e-4 }
+test_backward = { inputs = { er = 4.4, A = 1e-4 }, target = 3.89584e-12, expected = 1e-3, rel_tol = 1e-4 }
+test_out_of_domain = { inputs = { er = 4.4, A = 1e-4, d = 0.0 } }
+test_bad_unit = { var = "A" }
+verified = true
+verified_at_commit = "sha256:2f5f2c4d99d6"
+
+[[equations]]
+id = "em.electric_field_uniform"
+name = "Uniform Electric Field Between Plates"
+domain = "em"
+formula = "E = V / d"
+source = "Griffiths, Introduction to Electrodynamics 4th ed., Ch. 2.3"
+assumptions = "Parallel plates with negligible fringing."
+validity_range = "V >= 0, d > 0"
+vars = { V = { unit = "V", dim = "voltage", desc = "Potential difference", min = 0.0 }, d = { unit = "m", dim = "length", desc = "Plate gap", min = 0.0, strict_min = true } }
+returns = { unit = "V/m", dim = "electric_field", desc = "Electric field strength" }
+forward_expr = "V / d"
+inverse_var = "V"
+inverse_expr = "out * d"
+test_forward = { inputs = { V = 100.0, d = 0.001 }, expected = 100000.0, rel_tol = 1e-6 }
+test_backward = { inputs = { d = 0.001 }, target = 100000.0, expected = 100.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { V = 100.0, d = 0.0 } }
+test_bad_unit = { var = "V" }
+verified = true
+verified_at_commit = "sha256:2f5f2c4d99d6"
+
+[[equations]]
+id = "em.quarter_wave_length"
+name = "Quarter-Wave Transformer Length"
+domain = "em"
+formula = "L_qw = c / (4 * f * sqrt(er))"
+source = "Pozar, Microwave Engineering 4th ed., Ch. 2.5"
+assumptions = "TEM line, non-magnetic dielectric."
+validity_range = "f > 0, er >= 1"
+vars = { f = { unit = "Hz", dim = "frequency", desc = "Design frequency", min = 0.0, strict_min = true }, er = { unit = "1", dim = "dimensionless", desc = "Effective permittivity", min = 1.0 } }
+returns = { unit = "m", dim = "length", desc = "Quarter-wave physical length" }
+forward_expr = "299792458.0 / (4 * f * sqrt(er))"
+inverse_var = "f"
+inverse_expr = "299792458.0 / (4 * out * sqrt(er))"
+test_forward = { inputs = { f = 1e9, er = 4.0 }, expected = 0.037474, rel_tol = 1e-4 }
+test_backward = { inputs = { er = 4.0 }, target = 0.037474, expected = 1e9, rel_tol = 1e-4 }
+test_out_of_domain = { inputs = { f = 0.0, er = 4.0 } }
+test_bad_unit = { var = "er" }
+verified = true
+verified_at_commit = "sha256:2f5f2c4d99d6"
+
+[[equations]]
+id = "em.wave_impedance_dielectric"
+name = "Intrinsic Wave Impedance in Dielectric"
+domain = "em"
+formula = "eta = Z0 / sqrt(er)"
+source = "Pozar, Microwave Engineering 4th ed., Ch. 1.4"
+assumptions = "Non-magnetic, lossless medium (Z0 = 376.73 ohm)."
+validity_range = "er >= 1"
+vars = { er = { unit = "1", dim = "dimensionless", desc = "Relative permittivity", min = 1.0 } }
+returns = { unit = "ohm", dim = "resistance", desc = "Wave impedance" }
+forward_expr = "376.730313668 / sqrt(er)"
+inverse_var = "er"
+inverse_expr = "(376.730313668 / out)**2"
+test_forward = { inputs = { er = 4.0 }, expected = 188.365157, rel_tol = 1e-5 }
+test_backward = { inputs = {}, target = 188.365157, expected = 4.0, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { er = 0.2 } }
+test_bad_unit = { var = "er" }
+verified = true
+verified_at_commit = "sha256:2f5f2c4d99d6"

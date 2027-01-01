@@ -1,0 +1,161 @@
+# ADC & Data Conversion Equations
+
+[[equations]]
+id = "adc.ideal_snr_db"
+name = "Ideal N-Bit ADC Quantization SNR"
+domain = "adc"
+formula = "SNR = 6.02 * N + 1.76"
+source = "Kester, Data Conversion Handbook (Analog Devices), Ch. 2.1"
+assumptions = "Full-scale sine wave, uniform quantization error across Nyquist band."
+validity_range = "N >= 1"
+vars = { N = { unit = "bits", dim = "dimensionless", desc = "ADC resolution (bits)", min = 1.0 } }
+returns = { unit = "dB", dim = "dimensionless", desc = "Ideal SNR in dB" }
+forward_expr = "6.02 * N + 1.76"
+inverse_var = "N"
+inverse_expr = "(out - 1.76) / 6.02"
+test_forward = { inputs = { N = 12.0 }, expected = 74.0, rel_tol = 1e-4 }
+test_backward = { inputs = {}, target = 74.0, expected = 12.0, rel_tol = 1e-4 }
+test_out_of_domain = { inputs = { N = 0.0 } }
+test_bad_unit = { var = "N" }
+verified = true
+verified_at_commit = "sha256:ef08da499d51"
+
+[[equations]]
+id = "adc.enob_from_sinad"
+name = "Effective Number of Bits (ENOB)"
+domain = "adc"
+formula = "ENOB = (SINAD - 1.76) / 6.02"
+source = "IEEE Std 1241-2010 / Kester Data Conversion Handbook, Ch. 2"
+assumptions = "Full-scale sinusoidal test tone."
+validity_range = "SINAD >= 1.76 dB"
+vars = { SINAD = { unit = "dB", dim = "dimensionless", desc = "SINAD in dB", min = 1.76 } }
+returns = { unit = "bits", dim = "dimensionless", desc = "Effective bits" }
+forward_expr = "(SINAD - 1.76) / 6.02"
+inverse_var = "SINAD"
+inverse_expr = "out * 6.02 + 1.76"
+test_forward = { inputs = { SINAD = 61.96 }, expected = 10.0, rel_tol = 1e-4 }
+test_backward = { inputs = {}, target = 10.0, expected = 61.96, rel_tol = 1e-4 }
+test_out_of_domain = { inputs = { SINAD = 0.0 } }
+test_bad_unit = { var = "SINAD" }
+verified = true
+verified_at_commit = "sha256:ef08da499d51"
+
+[[equations]]
+id = "adc.lsb_voltage"
+name = "ADC LSB Step Voltage"
+domain = "adc"
+formula = "V_lsb = Vref / 2^N"
+source = "Kester, Data Conversion Handbook (Analog Devices), Ch. 2.1"
+assumptions = "Unipolar linear N-bit ADC."
+validity_range = "Vref > 0, N >= 1"
+vars = { Vref = { unit = "V", dim = "voltage", desc = "Full-scale reference voltage", min = 0.0, strict_min = true }, N = { unit = "bits", dim = "dimensionless", desc = "Resolution bits", min = 1.0 } }
+returns = { unit = "V", dim = "voltage", desc = "LSB step size" }
+forward_expr = "Vref / (2**N)"
+inverse_var = "Vref"
+inverse_expr = "out * (2**N)"
+test_forward = { inputs = { Vref = 4.096, N = 12.0 }, expected = 0.001, rel_tol = 1e-6 }
+test_backward = { inputs = { N = 12.0 }, target = 0.001, expected = 4.096, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Vref = 0.0, N = 12.0 } }
+test_bad_unit = { var = "Vref" }
+verified = true
+verified_at_commit = "sha256:ef08da499d51"
+
+[[equations]]
+id = "adc.nyquist_freq"
+name = "Nyquist Folding Frequency"
+domain = "adc"
+formula = "f_nyq = f_s / 2"
+source = "Oppenheim & Schafer, Discrete-Time Signal Processing 3rd ed., Ch. 4"
+assumptions = "Uniform real-valued sampling at rate f_s."
+validity_range = "f_s > 0"
+vars = { f_s = { unit = "Hz", dim = "frequency", desc = "Sampling frequency", min = 0.0, strict_min = true } }
+returns = { unit = "Hz", dim = "frequency", desc = "Nyquist frequency" }
+forward_expr = "f_s / 2"
+inverse_var = "f_s"
+inverse_expr = "out * 2"
+test_forward = { inputs = { f_s = 1e6 }, expected = 5e5, rel_tol = 1e-6 }
+test_backward = { inputs = {}, target = 5e5, expected = 1e6, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { f_s = 0.0 } }
+test_bad_unit = { var = "f_s" }
+verified = true
+verified_at_commit = "sha256:ef08da499d51"
+
+[[equations]]
+id = "adc.jitter_snr_db"
+name = "Aperture Jitter Limited SNR"
+domain = "adc"
+formula = "SNR_j = -20 * log10(2 * pi * f_in * t_j)"
+source = "Analog Devices MT-007 Tutorial, Aperture Time, Aperture Jitter"
+assumptions = "Jitter dominates over quantization and thermal noise."
+validity_range = "f_in > 0, t_j > 0"
+vars = { f_in = { unit = "Hz", dim = "frequency", desc = "Input signal frequency", min = 0.0, strict_min = true }, t_j = { unit = "s", dim = "time", desc = "RMS clock jitter", min = 0.0, strict_min = true } }
+returns = { unit = "dB", dim = "dimensionless", desc = "Jitter-limited SNR" }
+forward_expr = "-20 * log10(2 * pi * f_in * t_j)"
+inverse_var = "t_j"
+inverse_expr = "10**(-out / 20) / (2 * pi * f_in)"
+test_forward = { inputs = { f_in = 10e6, t_j = 1e-12 }, expected = 84.0364, rel_tol = 1e-3 }
+test_backward = { inputs = { f_in = 10e6 }, target = 84.0364, expected = 1e-12, rel_tol = 1e-3 }
+test_out_of_domain = { inputs = { f_in = 10e6, t_j = 0.0 } }
+test_bad_unit = { var = "t_j" }
+verified = true
+verified_at_commit = "sha256:ef08da499d51"
+
+[[equations]]
+id = "adc.quantization_rms"
+name = "Quantization Noise RMS Voltage"
+domain = "adc"
+formula = "Vq_rms = V_lsb / sqrt(12)"
+source = "Kester, Data Conversion Handbook (Analog Devices), Ch. 2.1"
+assumptions = "Uniform error distribution over [-LSB/2, +LSB/2]."
+validity_range = "V_lsb > 0"
+vars = { V_lsb = { unit = "V", dim = "voltage", desc = "LSB step voltage", min = 0.0, strict_min = true } }
+returns = { unit = "V", dim = "voltage", desc = "Quantization noise RMS" }
+forward_expr = "V_lsb / sqrt(12)"
+inverse_var = "V_lsb"
+inverse_expr = "out * sqrt(12)"
+test_forward = { inputs = { V_lsb = 0.001 }, expected = 0.000288675, rel_tol = 1e-5 }
+test_backward = { inputs = {}, target = 0.000288675, expected = 0.001, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { V_lsb = -0.001 } }
+test_bad_unit = { var = "V_lsb" }
+verified = true
+verified_at_commit = "sha256:ef08da499d51"
+
+[[equations]]
+id = "adc.oversampling_gain_db"
+name = "Oversampling Processing Gain (dB)"
+domain = "adc"
+formula = "PG_dB = 10 * log10(OSR)"
+source = "Analog Devices MT-022 Tutorial, ADC Architectures III"
+assumptions = "White quantization noise decimated down to Nyquist bandwidth."
+validity_range = "OSR >= 1"
+vars = { OSR = { unit = "1", dim = "dimensionless", desc = "Oversampling ratio f_s/(2*BW)", min = 1.0 } }
+returns = { unit = "dB", dim = "dimensionless", desc = "SNR processing gain" }
+forward_expr = "10 * log10(OSR)"
+inverse_var = "OSR"
+inverse_expr = "10**(out / 10)"
+test_forward = { inputs = { OSR = 16.0 }, expected = 12.0412, rel_tol = 1e-4 }
+test_backward = { inputs = {}, target = 12.0412, expected = 16.0, rel_tol = 1e-4 }
+test_out_of_domain = { inputs = { OSR = 0.5 } }
+test_bad_unit = { var = "OSR" }
+verified = true
+verified_at_commit = "sha256:ef08da499d51"
+
+[[equations]]
+id = "adc.dynamic_range_bits"
+name = "Ideal Full-Scale Codes Count"
+domain = "adc"
+formula = "codes = 2^N"
+source = "Kester, Data Conversion Handbook (Analog Devices), Ch. 2.1"
+assumptions = "Binary-weighted N-bit converter."
+validity_range = "N >= 1"
+vars = { N = { unit = "bits", dim = "dimensionless", desc = "Resolution bits", min = 1.0 } }
+returns = { unit = "1", dim = "dimensionless", desc = "Number of discrete codes" }
+forward_expr = "2**N"
+inverse_var = "N"
+inverse_expr = "log(out) / log(2)"
+test_forward = { inputs = { N = 10.0 }, expected = 1024.0, rel_tol = 1e-6 }
+test_backward = { inputs = {}, target = 1024.0, expected = 10.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { N = 0.0 } }
+test_bad_unit = { var = "N" }
+verified = true
+verified_at_commit = "sha256:ef08da499d51"
