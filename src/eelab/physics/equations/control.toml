@@ -1,0 +1,161 @@
+# Control Systems & Feedback Loop Equations
+
+[[equations]]
+id = "control.phase_margin"
+name = "Loop Phase Margin"
+domain = "control"
+formula = "PM = 180 + phase_deg"
+source = "Dorf & Bishop, Modern Control Systems 13th ed., Ch. 9.5"
+assumptions = "Phase at unity-gain crossover frequency in degrees."
+validity_range = "-360 <= phase_deg <= 0"
+vars = { phase_deg = { unit = "deg", dim = "dimensionless", desc = "Open-loop phase at 0 dB crossover", min = -6.283185307, max = 0.0 } }
+returns = { unit = "deg", dim = "dimensionless", desc = "Phase margin (degrees)" }
+forward_expr = "180 + phase_deg * (180 / pi)"
+inverse_var = "phase_deg"
+inverse_expr = "(out - 180) * (pi / 180)"
+test_forward = { inputs = { phase_deg = -120.0 }, expected = 60.0, rel_tol = 1e-6 }
+test_backward = { inputs = {}, target = 60.0, expected = -2.0943951, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { phase_deg = 10.0 } }
+test_bad_unit = { var = "phase_deg" }
+verified = true
+verified_at_commit = "sha256:4f284cf1799d"
+
+[[equations]]
+id = "control.damping_from_q"
+name = "Damping Ratio from Quality Factor"
+domain = "control"
+formula = "zeta = 1 / (2 * Q)"
+source = "Ogata, Modern Control Engineering 5th ed., Ch. 5"
+assumptions = "Standard second-order linear system."
+validity_range = "Q > 0"
+vars = { Q = { unit = "1", dim = "dimensionless", desc = "Quality factor", min = 0.0, strict_min = true } }
+returns = { unit = "1", dim = "dimensionless", desc = "Damping ratio zeta" }
+forward_expr = "1 / (2 * Q)"
+inverse_var = "Q"
+inverse_expr = "1 / (2 * out)"
+test_forward = { inputs = { Q = 0.70710678 }, expected = 0.70710678, rel_tol = 1e-5 }
+test_backward = { inputs = {}, target = 0.70710678, expected = 0.70710678, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { Q = 0.0 } }
+test_bad_unit = { var = "Q" }
+verified = true
+verified_at_commit = "sha256:4f284cf1799d"
+
+[[equations]]
+id = "control.natural_freq_lc"
+name = "Undamped Natural Frequency (LC)"
+domain = "control"
+formula = "wn = 1 / sqrt(L * C)"
+source = "Erickson & Maksimovic, Fundamentals of Power Electronics 3rd ed., Ch. 7"
+assumptions = "Ideal LC output filter."
+validity_range = "L > 0, C > 0"
+vars = { L = { unit = "H", dim = "inductance", desc = "Inductance", min = 0.0, strict_min = true }, C = { unit = "F", dim = "capacitance", desc = "Capacitance", min = 0.0, strict_min = true } }
+returns = { unit = "rad/s", dim = "frequency", desc = "Natural angular frequency" }
+forward_expr = "1 / sqrt(L * C)"
+inverse_var = "L"
+inverse_expr = "1 / (out**2 * C)"
+test_forward = { inputs = { L = 1e-3, C = 1e-6 }, expected = 31622.7766, rel_tol = 1e-5 }
+test_backward = { inputs = { C = 1e-6 }, target = 31622.7766, expected = 1e-3, rel_tol = 1e-4 }
+test_out_of_domain = { inputs = { L = 0.0, C = 1e-6 } }
+test_bad_unit = { var = "C" }
+verified = true
+verified_at_commit = "sha256:4f284cf1799d"
+
+[[equations]]
+id = "control.settling_time_2pct"
+name = "2% Settling Time (Second-Order Underdamped)"
+domain = "control"
+formula = "t_s = 4 / (zeta * wn)"
+source = "Ogata, Modern Control Engineering 5th ed., Ch. 5.3"
+assumptions = "0 < zeta < 1; envelope decay approximation."
+validity_range = "0 < zeta < 1, wn > 0"
+vars = { zeta = { unit = "1", dim = "dimensionless", desc = "Damping ratio", min = 0.0, max = 1.0, strict_min = true, strict_max = true }, wn = { unit = "rad/s", dim = "frequency", desc = "Natural angular frequency", min = 0.0, strict_min = true } }
+returns = { unit = "s", dim = "time", desc = "2% settling time" }
+forward_expr = "4 / (zeta * wn)"
+inverse_var = "wn"
+inverse_expr = "4 / (zeta * out)"
+test_forward = { inputs = { zeta = 0.5, wn = 100.0 }, expected = 0.08, rel_tol = 1e-6 }
+test_backward = { inputs = { zeta = 0.5 }, target = 0.08, expected = 100.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { zeta = 1.0, wn = 100.0 } }
+test_bad_unit = { var = "wn" }
+verified = true
+verified_at_commit = "sha256:4f284cf1799d"
+
+[[equations]]
+id = "control.percent_overshoot"
+name = "Second-Order Step Percent Overshoot"
+domain = "control"
+formula = "PO = 100 * exp(-pi * zeta / sqrt(1 - zeta^2))"
+source = "Dorf & Bishop, Modern Control Systems 13th ed., Ch. 5.3"
+assumptions = "Canonical underdamped second-order step response."
+validity_range = "0 < zeta < 1"
+vars = { zeta = { unit = "1", dim = "dimensionless", desc = "Damping ratio", min = 0.0, max = 1.0, strict_min = true, strict_max = true } }
+returns = { unit = "%", dim = "dimensionless", desc = "Percent overshoot" }
+forward_expr = "100 * exp(-pi * zeta / sqrt(1 - zeta**2))"
+inverse_var = "zeta"
+inverse_expr = "(-log(out / 100)) / sqrt(pi**2 + (log(out / 100))**2)"
+test_forward = { inputs = { zeta = 0.5 }, expected = 16.30335, rel_tol = 1e-4 }
+test_backward = { inputs = {}, target = 16.30335, expected = 0.5, rel_tol = 1e-4 }
+test_out_of_domain = { inputs = { zeta = 0.0 } }
+test_bad_unit = { var = "zeta" }
+verified = true
+verified_at_commit = "sha256:4f284cf1799d"
+
+[[equations]]
+id = "control.closed_loop_gain"
+name = "Negative Feedback Closed-Loop Gain"
+domain = "control"
+formula = "A_cl = A / (1 + A * beta)"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 11.1"
+assumptions = "Single-loop negative feedback with real gains A, beta."
+validity_range = "A > 0, beta >= 0"
+vars = { A = { unit = "1", dim = "dimensionless", desc = "Open-loop gain", min = 0.0, strict_min = true }, beta = { unit = "1", dim = "dimensionless", desc = "Feedback factor", min = 0.0 } }
+returns = { unit = "1", dim = "dimensionless", desc = "Closed-loop gain" }
+forward_expr = "A / (1 + A * beta)"
+inverse_var = "beta"
+inverse_expr = "(1 / out) - (1 / A)"
+test_forward = { inputs = { A = 100.0, beta = 0.09 }, expected = 10.0, rel_tol = 1e-6 }
+test_backward = { inputs = { A = 100.0 }, target = 10.0, expected = 0.09, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { A = 0.0, beta = 0.09 } }
+test_bad_unit = { var = "beta" }
+verified = true
+verified_at_commit = "sha256:4f284cf1799d"
+
+[[equations]]
+id = "control.loop_gain"
+name = "Return Ratio / Loop Gain"
+domain = "control"
+formula = "T = A * beta"
+source = "Sedra & Smith, Microelectronic Circuits 8th ed., Ch. 11.1"
+assumptions = "Unilateral forward amplifier and feedback network."
+validity_range = "A >= 0, beta >= 0"
+vars = { A = { unit = "1", dim = "dimensionless", desc = "Forward gain", min = 0.0 }, beta = { unit = "1", dim = "dimensionless", desc = "Feedback factor", min = 0.0 } }
+returns = { unit = "1", dim = "dimensionless", desc = "Loop gain T" }
+forward_expr = "A * beta"
+inverse_var = "A"
+inverse_expr = "out / beta"
+test_forward = { inputs = { A = 1000.0, beta = 0.1 }, expected = 100.0, rel_tol = 1e-6 }
+test_backward = { inputs = { beta = 0.1 }, target = 100.0, expected = 1000.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { A = -1.0, beta = 0.1 } }
+test_bad_unit = { var = "A" }
+verified = true
+verified_at_commit = "sha256:4f284cf1799d"
+
+[[equations]]
+id = "control.steady_state_error_step"
+name = "Unity-Feedback Step Steady-State Error"
+domain = "control"
+formula = "e_ss = 1 / (1 + Kp)"
+source = "Dorf & Bishop, Modern Control Systems 13th ed., Ch. 5.5"
+assumptions = "Stable unity-feedback system with finite position error constant Kp."
+validity_range = "Kp >= 0"
+vars = { Kp = { unit = "1", dim = "dimensionless", desc = "DC position error constant", min = 0.0 } }
+returns = { unit = "1", dim = "dimensionless", desc = "Normalized steady-state error" }
+forward_expr = "1 / (1 + Kp)"
+inverse_var = "Kp"
+inverse_expr = "(1 / out) - 1"
+test_forward = { inputs = { Kp = 9.0 }, expected = 0.1, rel_tol = 1e-6 }
+test_backward = { inputs = {}, target = 0.1, expected = 9.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Kp = -1.0 } }
+test_bad_unit = { var = "Kp" }
+verified = true
+verified_at_commit = "sha256:4f284cf1799d"

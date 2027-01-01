@@ -1,0 +1,161 @@
+# AC Steady-State & Phasor Equations
+
+[[equations]]
+id = "ac.omega_from_freq"
+name = "Angular Frequency"
+domain = "ac"
+formula = "omega = 2 * pi * f"
+source = "Alexander & Sadiku, Fundamentals of Electric Circuits 6th ed., Ch. 9.2"
+assumptions = "Sinusoidal steady state."
+validity_range = "f >= 0"
+vars = { f = { unit = "Hz", dim = "frequency", desc = "Frequency", min = 0.0 } }
+returns = { unit = "rad/s", dim = "frequency", desc = "Angular frequency" }
+forward_expr = "2 * pi * f"
+inverse_var = "f"
+inverse_expr = "out / (2 * pi)"
+test_forward = { inputs = { f = 1000.0 }, expected = 6283.185307, rel_tol = 1e-6 }
+test_backward = { inputs = {}, target = 6283.185307, expected = 1000.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { f = -1.0 } }
+test_bad_unit = { var = "f" }
+verified = true
+verified_at_commit = "sha256:dfe10d28bc64"
+
+[[equations]]
+id = "ac.capacitive_reactance"
+name = "Capacitive Reactance Magnitude"
+domain = "ac"
+formula = "Xc = 1 / (2 * pi * f * C)"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 1.7.1"
+assumptions = "Ideal linear capacitor, sinusoidal steady state."
+validity_range = "f > 0, C > 0"
+vars = { f = { unit = "Hz", dim = "frequency", desc = "Frequency", min = 0.0, strict_min = true }, C = { unit = "F", dim = "capacitance", desc = "Capacitance", min = 0.0, strict_min = true } }
+returns = { unit = "ohm", dim = "resistance", desc = "Reactance magnitude" }
+forward_expr = "1 / (2 * pi * f * C)"
+inverse_var = "C"
+inverse_expr = "1 / (2 * pi * f * out)"
+test_forward = { inputs = { f = 1000.0, C = 1e-6 }, expected = 159.154943, rel_tol = 1e-5 }
+test_backward = { inputs = { f = 1000.0 }, target = 159.154943, expected = 1e-6, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { f = 0.0, C = 1e-6 } }
+test_bad_unit = { var = "C" }
+verified = true
+verified_at_commit = "sha256:dfe10d28bc64"
+
+[[equations]]
+id = "ac.inductive_reactance"
+name = "Inductive Reactance Magnitude"
+domain = "ac"
+formula = "Xl = 2 * pi * f * L"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 1.7.1"
+assumptions = "Ideal linear inductor, sinusoidal steady state."
+validity_range = "f > 0, L > 0"
+vars = { f = { unit = "Hz", dim = "frequency", desc = "Frequency", min = 0.0, strict_min = true }, L = { unit = "H", dim = "inductance", desc = "Inductance", min = 0.0, strict_min = true } }
+returns = { unit = "ohm", dim = "resistance", desc = "Reactance magnitude" }
+forward_expr = "2 * pi * f * L"
+inverse_var = "L"
+inverse_expr = "out / (2 * pi * f)"
+test_forward = { inputs = { f = 1000.0, L = 0.01 }, expected = 62.831853, rel_tol = 1e-5 }
+test_backward = { inputs = { f = 1000.0 }, target = 62.831853, expected = 0.01, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { f = 1000.0, L = 0.0 } }
+test_bad_unit = { var = "L" }
+verified = true
+verified_at_commit = "sha256:dfe10d28bc64"
+
+[[equations]]
+id = "ac.vrms_from_vpk"
+name = "RMS Voltage of Sine Wave"
+domain = "ac"
+formula = "Vrms = Vpk / sqrt(2)"
+source = "Alexander & Sadiku, Fundamentals of Electric Circuits 6th ed., Ch. 11.4"
+assumptions = "Pure sinusoidal waveform with zero DC offset."
+validity_range = "Vpk >= 0"
+vars = { Vpk = { unit = "V", dim = "voltage", desc = "Peak voltage", min = 0.0 } }
+returns = { unit = "V", dim = "voltage", desc = "RMS voltage" }
+forward_expr = "Vpk / sqrt(2)"
+inverse_var = "Vpk"
+inverse_expr = "out * sqrt(2)"
+test_forward = { inputs = { Vpk = 10.0 }, expected = 7.0710678, rel_tol = 1e-6 }
+test_backward = { inputs = {}, target = 7.0710678, expected = 10.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Vpk = -5.0 } }
+test_bad_unit = { var = "Vpk" }
+verified = true
+verified_at_commit = "sha256:dfe10d28bc64"
+
+[[equations]]
+id = "ac.apparent_power"
+name = "AC Apparent Power"
+domain = "ac"
+formula = "S = Vrms * Irms"
+source = "Alexander & Sadiku, Fundamentals of Electric Circuits 6th ed., Ch. 11.5"
+assumptions = "Sinusoidal steady state."
+validity_range = "Vrms >= 0, Irms >= 0"
+vars = { Vrms = { unit = "V", dim = "voltage", desc = "RMS voltage", min = 0.0 }, Irms = { unit = "A", dim = "current", desc = "RMS current", min = 0.0 } }
+returns = { unit = "W", dim = "power", desc = "Apparent power magnitude (VA)" }
+forward_expr = "Vrms * Irms"
+inverse_var = "Irms"
+inverse_expr = "out / Vrms"
+test_forward = { inputs = { Vrms = 120.0, Irms = 2.5 }, expected = 300.0, rel_tol = 1e-6 }
+test_backward = { inputs = { Vrms = 120.0 }, target = 300.0, expected = 2.5, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Vrms = 120.0, Irms = -1.0 } }
+test_bad_unit = { var = "Vrms" }
+verified = true
+verified_at_commit = "sha256:dfe10d28bc64"
+
+[[equations]]
+id = "ac.real_power"
+name = "AC Real Power"
+domain = "ac"
+formula = "P = Vrms * Irms * pf"
+source = "Alexander & Sadiku, Fundamentals of Electric Circuits 6th ed., Ch. 11.5"
+assumptions = "Sinusoidal voltage and current."
+validity_range = "0 <= pf <= 1"
+vars = { Vrms = { unit = "V", dim = "voltage", desc = "RMS voltage", min = 0.0 }, Irms = { unit = "A", dim = "current", desc = "RMS current", min = 0.0 }, pf = { unit = "1", dim = "dimensionless", desc = "Power factor", min = 0.0, max = 1.0 } }
+returns = { unit = "W", dim = "power", desc = "Real power" }
+forward_expr = "Vrms * Irms * pf"
+inverse_var = "pf"
+inverse_expr = "out / (Vrms * Irms)"
+test_forward = { inputs = { Vrms = 230.0, Irms = 1.0, pf = 0.85 }, expected = 195.5, rel_tol = 1e-6 }
+test_backward = { inputs = { Vrms = 230.0, Irms = 1.0 }, target = 195.5, expected = 0.85, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { Vrms = 230.0, Irms = 1.0, pf = 1.2 } }
+test_bad_unit = { var = "pf" }
+verified = true
+verified_at_commit = "sha256:dfe10d28bc64"
+
+[[equations]]
+id = "ac.rlc_resonant_freq"
+name = "LC Resonant Frequency"
+domain = "ac"
+formula = "f0 = 1 / (2 * pi * sqrt(L * C))"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 1.7.7"
+assumptions = "Undamped or lightly damped LC tank."
+validity_range = "L > 0, C > 0"
+vars = { L = { unit = "H", dim = "inductance", desc = "Inductance", min = 0.0, strict_min = true }, C = { unit = "F", dim = "capacitance", desc = "Capacitance", min = 0.0, strict_min = true } }
+returns = { unit = "Hz", dim = "frequency", desc = "Resonant frequency" }
+forward_expr = "1 / (2 * pi * sqrt(L * C))"
+inverse_var = "C"
+inverse_expr = "1 / ((2 * pi * out)**2 * L)"
+test_forward = { inputs = { L = 1e-3, C = 1e-6 }, expected = 5032.92121, rel_tol = 1e-5 }
+test_backward = { inputs = { L = 1e-3 }, target = 5032.92121, expected = 1e-6, rel_tol = 1e-4 }
+test_out_of_domain = { inputs = { L = 0.0, C = 1e-6 } }
+test_bad_unit = { var = "L" }
+verified = true
+verified_at_commit = "sha256:dfe10d28bc64"
+
+[[equations]]
+id = "ac.series_rlc_impedance"
+name = "Series RLC Impedance Magnitude"
+domain = "ac"
+formula = "|Z| = sqrt(R^2 + (2*pi*f*L - 1/(2*pi*f*C))^2)"
+source = "Alexander & Sadiku, Fundamentals of Electric Circuits 6th ed., Ch. 14.5"
+assumptions = "Series linear RLC network at sinusoidal frequency f."
+validity_range = "R >= 0, L > 0, C > 0, f > 0"
+vars = { R = { unit = "ohm", dim = "resistance", desc = "Resistance", min = 0.0 }, L = { unit = "H", dim = "inductance", desc = "Inductance", min = 0.0, strict_min = true }, C = { unit = "F", dim = "capacitance", desc = "Capacitance", min = 0.0, strict_min = true }, f = { unit = "Hz", dim = "frequency", desc = "Frequency", min = 0.0, strict_min = true } }
+returns = { unit = "ohm", dim = "resistance", desc = "Impedance magnitude" }
+forward_expr = "sqrt(R**2 + (2*pi*f*L - 1/(2*pi*f*C))**2)"
+inverse_var = "R"
+inverse_expr = "sqrt(out**2 - (2*pi*f*L - 1/(2*pi*f*C))**2)"
+test_forward = { inputs = { R = 30.0, L = 0.01, C = 1e-6, f = 1591.54943 }, expected = 30.0, rel_tol = 1e-3 }
+test_backward = { inputs = { L = 0.01, C = 1e-6, f = 1591.54943 }, target = 30.0, expected = 30.0, rel_tol = 1e-3 }
+test_out_of_domain = { inputs = { R = 30.0, L = 0.01, C = 1e-6, f = 0.0 } }
+test_bad_unit = { var = "R" }
+verified = true
+verified_at_commit = "sha256:dfe10d28bc64"

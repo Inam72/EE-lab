@@ -1,0 +1,33 @@
+# Dielectric breakdown field strengths and IPC-2221 clearance reference
+
+[breakdown.dry_air]
+field_v_per_m = 3.0e6
+source = "Paschen's Law / CRC Handbook of Chemistry and Physics"
+
+[breakdown.fr4_perpendicular]
+field_v_per_m = 2.0e7
+source = "IPC-4101"
+
+[breakdown.polyimide_kapton]
+field_v_per_m = 1.5e8
+source = "DuPont Kapton HN Datasheet"
+
+[breakdown.ptfe]
+field_v_per_m = 1.97e7
+source = "CRC Handbook of Chemistry and Physics"
+
+[breakdown.silicon_dioxide]
+field_v_per_m = 1.0e9
+source = "Sze Physics of Semiconductor Devices 3rd ed."
+
+[clearance.ipc2221_uncoated_external_mm]
+v_0_15 = 0.1
+v_16_30 = 0.1
+v_31_50 = 0.6
+v_51_100 = 0.6
+v_101_150 = 0.6
+v_151_170 = 1.25
+v_171_250 = 1.25
+v_251_300 = 1.25
+v_301_500 = 2.5
+source = "IPC-2221B Table 6-1 (B2 external conductors, uncoated)"

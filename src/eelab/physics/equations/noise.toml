@@ -1,0 +1,161 @@
+# Noise Analysis Equations
+
+[[equations]]
+id = "noise.johnson_rms"
+name = "Johnson-Nyquist Thermal Noise Voltage (RMS)"
+domain = "noise"
+formula = "Vn = sqrt(4 * k_B * T * R * BW)"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 8.1.1"
+assumptions = "Ideal resistor in thermal equilibrium; white noise over brick-wall BW."
+validity_range = "T > 0 K, R >= 0, BW >= 0"
+vars = { T = { unit = "K", dim = "temperature", desc = "Absolute temperature", min = 0.0, strict_min = true }, R = { unit = "ohm", dim = "resistance", desc = "Resistance", min = 0.0 }, BW = { unit = "Hz", dim = "frequency", desc = "Noise bandwidth", min = 0.0 } }
+returns = { unit = "V", dim = "voltage", desc = "RMS noise voltage" }
+forward_expr = "sqrt(4 * 1.380649e-23 * T * R * BW)"
+inverse_var = "R"
+inverse_expr = "out**2 / (4 * 1.380649e-23 * T * BW)"
+test_forward = { inputs = { T = 300.0, R = 10000.0, BW = 10000.0 }, expected = 1.287159e-6, rel_tol = 1e-4 }
+test_backward = { inputs = { T = 300.0, BW = 10000.0 }, target = 1.287159e-6, expected = 10000.0, rel_tol = 1e-3 }
+test_out_of_domain = { inputs = { T = 0.0, R = 10000.0, BW = 10000.0 } }
+test_bad_unit = { var = "R" }
+verified = true
+verified_at_commit = "sha256:920dd9bd5797"
+
+[[equations]]
+id = "noise.shot_current_rms"
+name = "Shot Noise Current (RMS)"
+domain = "noise"
+formula = "In = sqrt(2 * q * Idc * BW)"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 8.1.2"
+assumptions = "Uncorrelated carrier crossings over a potential barrier."
+validity_range = "Idc >= 0, BW >= 0"
+vars = { Idc = { unit = "A", dim = "current", desc = "DC bias current", min = 0.0 }, BW = { unit = "Hz", dim = "frequency", desc = "Noise bandwidth", min = 0.0 } }
+returns = { unit = "A", dim = "current", desc = "RMS shot noise current" }
+forward_expr = "sqrt(2 * 1.602176634e-19 * Idc * BW)"
+inverse_var = "Idc"
+inverse_expr = "out**2 / (2 * 1.602176634e-19 * BW)"
+test_forward = { inputs = { Idc = 0.001, BW = 1e6 }, expected = 1.79007e-8, rel_tol = 1e-4 }
+test_backward = { inputs = { BW = 1e6 }, target = 1.79007e-8, expected = 0.001, rel_tol = 1e-3 }
+test_out_of_domain = { inputs = { Idc = -0.001, BW = 1e6 } }
+test_bad_unit = { var = "Idc" }
+verified = true
+verified_at_commit = "sha256:920dd9bd5797"
+
+[[equations]]
+id = "noise.enbw_first_order"
+name = "First-Order Low-Pass Equivalent Noise Bandwidth"
+domain = "noise"
+formula = "ENBW = (pi / 2) * fc"
+source = "Kester, Analog Devices MT-048 Tutorial"
+assumptions = "Single-pole low-pass response."
+validity_range = "fc > 0"
+vars = { fc = { unit = "Hz", dim = "frequency", desc = "-3 dB cutoff frequency", min = 0.0, strict_min = true } }
+returns = { unit = "Hz", dim = "frequency", desc = "Equivalent noise bandwidth" }
+forward_expr = "(pi / 2) * fc"
+inverse_var = "fc"
+inverse_expr = "out * 2 / pi"
+test_forward = { inputs = { fc = 1000.0 }, expected = 1570.796327, rel_tol = 1e-5 }
+test_backward = { inputs = {}, target = 1570.796327, expected = 1000.0, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { fc = 0.0 } }
+test_bad_unit = { var = "fc" }
+verified = true
+verified_at_commit = "sha256:920dd9bd5797"
+
+[[equations]]
+id = "noise.ktc_voltage"
+name = "kT/C Sampled Thermal Noise"
+domain = "noise"
+formula = "Vn_rms = sqrt(k_B * T / C)"
+source = "Razavi, Design of Analog CMOS Integrated Circuits 2nd ed., Ch. 7"
+assumptions = "Switched-capacitor sampler in thermal equilibrium; full Nyquist folding."
+validity_range = "T > 0 K, C > 0"
+vars = { T = { unit = "K", dim = "temperature", desc = "Absolute temperature", min = 0.0, strict_min = true }, C = { unit = "F", dim = "capacitance", desc = "Sampling capacitance", min = 0.0, strict_min = true } }
+returns = { unit = "V", dim = "voltage", desc = "RMS sampled noise voltage" }
+forward_expr = "sqrt(1.380649e-23 * T / C)"
+inverse_var = "C"
+inverse_expr = "1.380649e-23 * T / (out**2)"
+test_forward = { inputs = { T = 300.0, C = 1e-12 }, expected = 6.435796e-5, rel_tol = 1e-4 }
+test_backward = { inputs = { T = 300.0 }, target = 6.435796e-5, expected = 1e-12, rel_tol = 1e-3 }
+test_out_of_domain = { inputs = { T = 300.0, C = 0.0 } }
+test_bad_unit = { var = "C" }
+verified = true
+verified_at_commit = "sha256:920dd9bd5797"
+
+[[equations]]
+id = "noise.rss_two_sources"
+name = "RSS Sum of Two Uncorrelated Noise Voltages"
+domain = "noise"
+formula = "Vtot = sqrt(V1^2 + V2^2)"
+source = "Horowitz & Hill, The Art of Electronics 3rd ed., Ch. 8.1"
+assumptions = "Statistically uncorrelated noise sources."
+validity_range = "V1 >= 0, V2 >= 0"
+vars = { V1 = { unit = "V", dim = "voltage", desc = "Noise source 1 RMS", min = 0.0 }, V2 = { unit = "V", dim = "voltage", desc = "Noise source 2 RMS", min = 0.0 } }
+returns = { unit = "V", dim = "voltage", desc = "Combined RMS noise voltage" }
+forward_expr = "sqrt(V1**2 + V2**2)"
+inverse_var = "V2"
+inverse_expr = "sqrt(out**2 - V1**2)"
+test_forward = { inputs = { V1 = 3e-6, V2 = 4e-6 }, expected = 5e-6, rel_tol = 1e-6 }
+test_backward = { inputs = { V1 = 3e-6 }, target = 5e-6, expected = 4e-6, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { V1 = -1e-6, V2 = 4e-6 } }
+test_bad_unit = { var = "V1" }
+verified = true
+verified_at_commit = "sha256:920dd9bd5797"
+
+[[equations]]
+id = "noise.snr_db"
+name = "Signal-to-Noise Ratio (Voltage dB)"
+domain = "noise"
+formula = "SNR_dB = 20 * log10(Vsig / Vnoise)"
+source = "Kester, Data Conversion Handbook (Analog Devices), Ch. 2"
+assumptions = "Both RMS quantities measured over identical bandwidth."
+validity_range = "Vsig > 0, Vnoise > 0"
+vars = { Vsig = { unit = "V", dim = "voltage", desc = "RMS signal voltage", min = 0.0, strict_min = true }, Vnoise = { unit = "V", dim = "voltage", desc = "RMS noise voltage", min = 0.0, strict_min = true } }
+returns = { unit = "dB", dim = "dimensionless", desc = "SNR in dB" }
+forward_expr = "20 * log10(Vsig / Vnoise)"
+inverse_var = "Vsig"
+inverse_expr = "Vnoise * 10**(out / 20)"
+test_forward = { inputs = { Vsig = 1.0, Vnoise = 0.001 }, expected = 60.0, rel_tol = 1e-6 }
+test_backward = { inputs = { Vnoise = 0.001 }, target = 60.0, expected = 1.0, rel_tol = 1e-5 }
+test_out_of_domain = { inputs = { Vsig = 1.0, Vnoise = 0.0 } }
+test_bad_unit = { var = "Vnoise" }
+verified = true
+verified_at_commit = "sha256:920dd9bd5797"
+
+[[equations]]
+id = "noise.noise_figure_db"
+name = "Noise Figure from Noise Factor"
+domain = "noise"
+formula = "NF_dB = 10 * log10(F)"
+source = "Pozar, Microwave Engineering 4th ed., Ch. 10.2"
+assumptions = "Passive or active linear two-port."
+validity_range = "F >= 1"
+vars = { F = { unit = "1", dim = "dimensionless", desc = "Linear noise factor", min = 1.0 } }
+returns = { unit = "dB", dim = "dimensionless", desc = "Noise figure in dB" }
+forward_expr = "10 * log10(F)"
+inverse_var = "F"
+inverse_expr = "10**(out / 10)"
+test_forward = { inputs = { F = 2.0 }, expected = 3.0103, rel_tol = 1e-4 }
+test_backward = { inputs = {}, target = 3.0103, expected = 2.0, rel_tol = 1e-4 }
+test_out_of_domain = { inputs = { F = 0.5 } }
+test_bad_unit = { var = "F" }
+verified = true
+verified_at_commit = "sha256:920dd9bd5797"
+
+[[equations]]
+id = "noise.friis_two_stage"
+name = "Friis Two-Stage Noise Factor"
+domain = "noise"
+formula = "Ftot = F1 + (F2 - 1) / G1"
+source = "Pozar, Microwave Engineering 4th ed., Ch. 10.3"
+assumptions = "Linear noise factors and available power gain G1."
+validity_range = "F1 >= 1, F2 >= 1, G1 > 0"
+vars = { F1 = { unit = "1", dim = "dimensionless", desc = "Stage 1 noise factor", min = 1.0 }, F2 = { unit = "1", dim = "dimensionless", desc = "Stage 2 noise factor", min = 1.0 }, G1 = { unit = "1", dim = "dimensionless", desc = "Stage 1 power gain", min = 0.0, strict_min = true } }
+returns = { unit = "1", dim = "dimensionless", desc = "Cascaded noise factor" }
+forward_expr = "F1 + (F2 - 1) / G1"
+inverse_var = "F2"
+inverse_expr = "1 + (out - F1) * G1"
+test_forward = { inputs = { F1 = 1.5, F2 = 4.0, G1 = 10.0 }, expected = 1.8, rel_tol = 1e-6 }
+test_backward = { inputs = { F1 = 1.5, G1 = 10.0 }, target = 1.8, expected = 4.0, rel_tol = 1e-6 }
+test_out_of_domain = { inputs = { F1 = 1.5, F2 = 4.0, G1 = 0.0 } }
+test_bad_unit = { var = "G1" }
+verified = true
+verified_at_commit = "sha256:920dd9bd5797"

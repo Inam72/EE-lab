@@ -1,0 +1,55 @@
+# Fundamental physical constants (CODATA 2018 / SI 2019 exact redefinition)
+
+[constants.c]
+value = 299792458.0
+unit = "m/s"
+description = "Speed of light in vacuum (exact)"
+source = "CODATA 2018 / BIPM SI Brochure 9th ed."
+
+[constants.q]
+value = 1.602176634e-19
+unit = "C"
+description = "Elementary charge (exact)"
+source = "CODATA 2018 / BIPM SI Brochure 9th ed."
+
+[constants.k_B]
+value = 1.380649e-23
+unit = "J/K"
+description = "Boltzmann constant (exact)"
+source = "CODATA 2018 / BIPM SI Brochure 9th ed."
+
+[constants.h]
+value = 6.62607015e-34
+unit = "J*s"
+description = "Planck constant (exact)"
+source = "CODATA 2018 / BIPM SI Brochure 9th ed."
+
+[constants.eps_0]
+value = 8.8541878128e-12
+unit = "F/m"
+description = "Vacuum electric permittivity"
+source = "CODATA 2018"
+
+[constants.mu_0]
+value = 1.25663706212e-6
+unit = "H/m"
+description = "Vacuum magnetic permeability"
+source = "CODATA 2018"
+
+[constants.Z_0]
+value = 376.730313668
+unit = "ohm"
+description = "Characteristic impedance of free space"
+source = "CODATA 2018"
+
+[constants.V_T_300K]
+value = 0.025851997
+unit = "V"
+description = "Thermal voltage k_B*T/q at T = 300 K"
+source = "CODATA 2018 derived (T=300 K)"
+
+[constants.T_0]
+value = 290.0
+unit = "K"
+description = "IEEE standard noise reference temperature"
+source = "IEEE Std 100 / Pozar Microwave Engineering 4th ed."

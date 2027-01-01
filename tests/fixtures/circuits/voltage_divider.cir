@@ -1,0 +1,6 @@
+* Canonical Resistive Voltage Divider (10V -> 5V)
+V1 in 0 DC 10
+R1 in out 10k
+R2 out 0 10k
+.op
+.end
