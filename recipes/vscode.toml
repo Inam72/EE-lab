@@ -1,0 +1,5 @@
+name = "vscode"
+display_name = "VS Code"
+executables = ["code"]
+extensions = [".py", ".c", ".cpp", ".toml"]
+install_hint = "winget install Microsoft.VisualStudioCode"

@@ -1,0 +1,5 @@
+name = "arduino"
+display_name = "Arduino IDE / CLI"
+executables = ["arduino-cli", "arduino-ide"]
+extensions = [".ino", ".pde"]
+install_hint = "winget install ArduinoSA.CLI"

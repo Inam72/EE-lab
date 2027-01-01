@@ -1,0 +1,5 @@
+name = "openems"
+display_name = "openEMS"
+executables = ["openEMS"]
+extensions = [".xml", ".m"]
+install_hint = "https://openems.de/download"
