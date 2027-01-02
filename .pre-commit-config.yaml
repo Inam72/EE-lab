@@ -1,0 +1,38 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: check-merge-conflict
+
+  - repo: local
+    hooks:
+      - id: commit-msg-format
+        name: commit message format
+        entry: python scripts/check_commit_msg.py
+        language: system
+        stages: [commit-msg]
+      - id: no-print-in-src
+        name: no print() in src/
+        entry: python scripts/check_no_print.py
+        language: system
+        files: ^src/
+        pass_filenames: false
+      - id: no-sleep-in-src
+        name: no sleep() outside tests/
+        entry: python scripts/check_no_sleep.py
+        language: system
+        files: ^src/
+        pass_filenames: false
+      - id: layer-imports
+        name: enforce layer import direction
+        entry: python scripts/check_imports.py
+        language: system
+        files: ^src/
+        pass_filenames: false

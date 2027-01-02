@@ -8,6 +8,7 @@ Layer import direction (one-way, enforced by `scripts/check_imports.py`):
 agents.md
 pyproject.toml
 docs/
+  ARCHITECTURE.md
   LAYOUT.md
   STATE.txt
   plans/
@@ -64,6 +65,7 @@ src/
         __init__.py
         base.py
         builtin.py
+        real_eda.py
       mcp/
         __init__.py
         server.py
@@ -72,9 +74,23 @@ src/
         python_worker.py
         matlab_worker.py
 tests/
+  fixtures/
+    projects/
+      rc_lowpass/
+        .eelab.json
+        params.toml
+        pipeline.toml
+        rc.asc
+        rc.kicad_pcb
+  e2e/
+    test_real_eda_flow.py
   unit/
     daemon/
   integration/
+    adapters/
+      test_real_tool_execution.py
     daemon/
+    scheduler/
+      test_cancellation_paths.py
   step0/
 ```

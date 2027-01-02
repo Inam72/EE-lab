@@ -1,0 +1,26 @@
+[[stages]]
+name = "sim"
+executor = "ltspice"
+inputs = ["rc.asc"]
+outputs = ["out/sim/rc.raw", "out/sim/rc.net"]
+depends_on = []
+auto = true
+params = { output = "rc.raw", timeout_s = 120, include_netlist = true }
+
+[[stages]]
+name = "parse"
+executor = "spicelib"
+inputs = ["out/sim/rc.raw"]
+outputs = ["out/parse/rc.npz"]
+depends_on = ["sim"]
+auto = true
+params = { output = "rc.npz" }
+
+[[stages]]
+name = "lint"
+executor = "physics"
+inputs = ["out/sim/rc.raw", "out/sim/rc.net", "out/parse/rc.npz", "params.toml"]
+outputs = ["out/lint/lint.json"]
+depends_on = ["parse"]
+auto = true
+params = { output = "lint.json" }

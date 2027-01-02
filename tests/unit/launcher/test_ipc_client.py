@@ -8,6 +8,7 @@ from collections.abc import Callable
 from eelab.daemon.ipc.protocol import decode_frame
 from eelab.launcher.contracts import BadgeUpdate, IpcMessage
 from eelab.launcher.ipc.client import DaemonIpcClient, pipe_name_for_user
+from eelab.launcher.ui.theme import BADGE_COLORS
 
 
 class FakeTransport:
@@ -105,3 +106,22 @@ def test_badge_callback_invoked_on_push_update() -> None:
     )
     assert len(events) == 1
     assert events[0].state == "stale"
+
+
+def test_successful_current_stage_maps_to_green_fresh_badge() -> None:
+    client = DaemonIpcClient(
+        pipe_path=pipe_name_for_user("alice"),
+        transport=FakeTransport(),
+    )
+
+    update = client.handle_badge_event(
+        {
+            "project_id": "p3",
+            "stage_name": "lint",
+            "state": "SUCCEEDED",
+            "stale": False,
+        }
+    )
+
+    assert update.state == "fresh"
+    assert BADGE_COLORS[update.state] == "#22c55e"

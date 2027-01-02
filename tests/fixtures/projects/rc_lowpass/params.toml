@@ -1,0 +1,7 @@
+[components]
+R1_ohm = 10000.0
+C1_f = 1.0e-7
+
+[analysis]
+expected_fc_hz = 159.15494309189535
+rel_tol = 0.05

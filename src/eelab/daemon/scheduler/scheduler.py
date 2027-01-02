@@ -8,11 +8,13 @@ import threading
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol, runtime_checkable
 
+from eelab.adapters.base import atomic_copy_file
 from eelab.daemon.scheduler.dag import downstream_stages, topological_order
 from eelab.daemon.scheduler.state_machine import StageState, resolve_completion
 from eelab.daemon.state.db import DaemonDB
-from eelab.shared.adapters.protocols import ExecutorAdapter, StageRequest
+from eelab.shared.adapters.protocols import ExecutorAdapter, StageRequest, StageResult
 from eelab.shared.fingerprint import (
     compute_content_fingerprint,
     compute_execution_identity,
@@ -21,6 +23,20 @@ from eelab.shared.fingerprint import (
 )
 
 log = logging.getLogger(__name__)
+
+
+@runtime_checkable
+class CancellableExecutor(Protocol):
+    """Executor with an active cancellation route owned by its hosting process."""
+
+    def run_stage_cancellable(
+        self,
+        request: StageRequest,
+        cancel_event: threading.Event,
+        run_id: int,
+    ) -> StageResult: ...
+
+    def cancel_run(self, run_id: int) -> None: ...
 
 
 @dataclass(frozen=True)
@@ -41,12 +57,20 @@ class StageExecutionOutcome:
 class StageScheduler:
     """Coordinates stage runs, atomic generation commits, and restart recovery."""
 
-    def __init__(self, db: DaemonDB, staging_root: Path) -> None:
+    def __init__(
+        self,
+        db: DaemonDB,
+        staging_root: Path,
+        output_root: Path | None = None,
+    ) -> None:
         self._db = db
         self._staging_root = staging_root
+        self._output_root = output_root
         self._staging_root.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
         self._cancel_flags: dict[tuple[str, str], threading.Event] = {}
+        self._active_run_ids: dict[tuple[str, str], int] = {}
+        self._active_executors: dict[tuple[str, str], ExecutorAdapter] = {}
 
     def recover_on_startup(self) -> list[tuple[str, str]]:
         """Mark incomplete runs CRASHED, delete staging dirs, return auto-reschedule list."""
@@ -81,11 +105,19 @@ class StageScheduler:
                 to_reschedule.append((project_id, stage_name))
         return to_reschedule
 
-    def request_cancel(self, project_id: str, stage_name: str) -> None:
+    def request_cancel(self, project_id: str, stage_name: str) -> bool:
+        key = (project_id, stage_name)
         with self._lock:
-            ev = self._cancel_flags.get((project_id, stage_name))
-            if ev is not None:
-                ev.set()
+            cancel_event = self._cancel_flags.get(key)
+            run_id = self._active_run_ids.get(key)
+            executor = self._active_executors.get(key)
+        if cancel_event is None:
+            return False
+        cancel_event.set()
+        if run_id is not None and self._db.request_run_cancel(run_id, project_id, stage_name):
+            if isinstance(executor, CancellableExecutor):
+                executor.cancel_run(run_id)
+        return True
 
     def run_stage(
         self,
@@ -101,22 +133,28 @@ class StageScheduler:
         content_fp = compute_content_fingerprint(inputs)
         exec_id = compute_execution_identity(stage_name, tool_version, content_fp, params)
         staging_dir = self._staging_root / project_id / stage_name / exec_id[:16]
-        if staging_dir.exists():
-            shutil.rmtree(staging_dir)
-        staging_dir.mkdir(parents=True, exist_ok=True)
+        key = (project_id, stage_name)
 
         cancel_event = threading.Event()
         with self._lock:
-            self._cancel_flags[(project_id, stage_name)] = cancel_event
-
-        run_id = self._db.start_run(project_id, stage_name, content_fp, exec_id, staging_dir)
-        self._db.append_audit(
-            "STAGE_STARTED",
-            "scheduler",
-            {"project_id": project_id, "stage_name": stage_name, "run_id": run_id},
-        )
+            if key in self._cancel_flags:
+                raise RuntimeError(f"Stage {stage_name!r} is already running for project {project_id!r}")
+            if staging_dir.exists():
+                shutil.rmtree(staging_dir)
+            staging_dir.mkdir(parents=True, exist_ok=True)
+            run_id = self._db.start_run(project_id, stage_name, content_fp, exec_id, staging_dir)
+            self._cancel_flags[key] = cancel_event
+            self._active_run_ids[key] = run_id
+            self._active_executors[key] = executor
 
         try:
+            self._db.append_audit(
+                "STAGE_STARTED",
+                "scheduler",
+                {"project_id": project_id, "stage_name": stage_name, "run_id": run_id},
+            )
+            if cancel_event.is_set():
+                self._db.request_run_cancel(run_id, project_id, stage_name)
             request = StageRequest(
                 project_id=project_id,
                 stage_name=stage_name,
@@ -124,7 +162,16 @@ class StageScheduler:
                 staging_dir=staging_dir,
                 params=dict(params or {}),
             )
-            result = executor.run_stage(request)
+            if cancel_event.is_set():
+                result = StageResult(
+                    exit_code=-1,
+                    outputs=(),
+                    stderr="Stage cancelled before execution",
+                )
+            elif isinstance(executor, CancellableExecutor):
+                result = executor.run_stage_cancellable(request, cancel_event, run_id)
+            else:
+                result = executor.run_stage(request)
             was_cancelled = (
                 cancel_requested_before_finish or cancel_event.is_set()
             )
@@ -135,6 +182,40 @@ class StageScheduler:
 
             if final_state == StageState.SUCCEEDED:
                 output_fp = compute_output_fingerprint(result.outputs)
+                if self._output_root is not None:
+                    try:
+                        self._publish_outputs(stage_name, result.outputs)
+                    except OSError as exc:
+                        error_message = f"Failed to publish stage outputs: {exc}"
+                        self._db.finish_run(
+                            run_id=run_id,
+                            project_id=project_id,
+                            stage_name=stage_name,
+                            state=StageState.FAILED.value,
+                            exit_code=1,
+                            error_message=error_message,
+                        )
+                        self._db.append_audit(
+                            "STAGE_FAILED",
+                            "scheduler",
+                            {
+                                "project_id": project_id,
+                                "stage_name": stage_name,
+                                "run_id": run_id,
+                                "error": error_message,
+                            },
+                        )
+                        return StageExecutionOutcome(
+                            project_id=project_id,
+                            stage_name=stage_name,
+                            state=StageState.FAILED,
+                            run_id=run_id,
+                            generation=None,
+                            content_fingerprint=content_fp,
+                            execution_identity=exec_id,
+                            output_fingerprint=None,
+                            deterministic=result.deterministic,
+                        )
                 prev_gen = self._db.get_latest_generation(project_id, stage_name)
                 det = result.deterministic
                 if prev_gen is not None and str(prev_gen["execution_identity"]) == exec_id:
@@ -193,6 +274,8 @@ class StageScheduler:
                 "scheduler",
                 {"project_id": project_id, "stage_name": stage_name, "run_id": run_id},
             )
+            if final_state == StageState.CANCELLED and staging_dir.exists():
+                shutil.rmtree(staging_dir)
             return StageExecutionOutcome(
                 project_id=project_id,
                 stage_name=stage_name,
@@ -206,7 +289,9 @@ class StageScheduler:
             )
         finally:
             with self._lock:
-                self._cancel_flags.pop((project_id, stage_name), None)
+                self._cancel_flags.pop(key, None)
+                self._active_run_ids.pop(key, None)
+                self._active_executors.pop(key, None)
 
     def mark_stale_downstream(self, project_id: str, changed_stage: str) -> set[str]:
         """Mark changed_stage and all transitive dependents stale in daemon.db."""
@@ -236,3 +321,13 @@ class StageScheduler:
             for s in stages
         }
         return topological_order(graph)
+
+    def _publish_outputs(self, stage_name: str, outputs: Sequence[Path]) -> None:
+        if self._output_root is None:
+            raise RuntimeError("Output publishing requires an output root")
+        if Path(stage_name).name != stage_name:
+            raise ValueError(f"Invalid stage name for output publication: {stage_name!r}")
+        for source in outputs:
+            if not source.is_file():
+                raise FileNotFoundError(f"Stage output is missing: {source}")
+            atomic_copy_file(source, self._output_root / stage_name / source.name)
