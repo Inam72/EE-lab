@@ -182,3 +182,139 @@
 2027-01-01T17:02:28Z | VERIFY | bit3-pytest+checks | PASS
 2027-01-01T17:04:53Z | FILE | src/eelab/launcher (bit2 zip import) | COMPLETE
 2027-01-01T17:05:09Z | VERIFY | bit2-nonqt-pytest+checks | PASS
+2027-01-01T22:14:16+05:00 | PLAN | docs/plans/2027-01-01-final-product-integration.md | COMPLETE
+2027-01-01T22:14:16+05:00 | PLAN | integration/final-app | STARTED
+2027-01-01T22:14:20+05:00 | FILE | docs/plans/ACTIVE.md | COMPLETE
+2027-01-01T22:14:34+05:00 | FILE | docs/proposals/PROPOSAL-2027-01-01-integration.md | COMPLETE
+2027-01-01T22:16:17+05:00 | TEST | python -m pytest -q baseline | FAIL: PySide6 unavailable; resource module unavailable on Windows
+2027-01-01T22:16:30+05:00 | FILE | docs/proposals/PROPOSAL-2027-01-01-pyside6.md | COMPLETE
+2027-01-01T22:18:04+05:00 | FILE | docs/proposals/PROPOSAL-2027-01-01-dev-tools.md | COMPLETE
+2027-01-01T22:18:41+05:00 | FILE | docs/proposals/PROPOSAL-2027-01-01-dev-tools.md | COMPLETE
+2027-01-01T22:18:56+05:00 | FILE | pyproject.toml | COMPLETE
+2027-01-01T22:19:04+05:00 | FILE | .gitignore | COMPLETE
+2027-01-02T15:57:58+05:00 | TEST | joined pytest baseline on Python 3.14 Windows | FAIL: five collection errors; four require missing PySide6 and Step0 daemon budgets imports unavailable resource module
+2027-01-02T16:00:16+05:00 | PLAN | docs/plans/2027-01-02-real-tool-cancellation-e2e.md | COMPLETE
+2027-01-02T16:00:33+05:00 | FILE | docs/plans/ACTIVE.md | COMPLETE
+2027-01-02T16:01:27+05:00 | FILE | docs/proposals/PROPOSAL-2027-01-02-spicelib.md | COMPLETE
+2027-01-02T16:02:45+05:00 | TEST | tests/integration/scheduler/test_cancellation_paths.py | RED: native cancellation ignored mid-run; warm worker has no process/close API
+2027-01-02T16:03:49+05:00 | FILE | tests/integration/scheduler/test_cancellation_paths.py | STARTED: make native cancellation test target daemon Job Object registry
+2027-01-02T16:04:08+05:00 | FILE | tests/integration/scheduler/test_cancellation_paths.py | COMPLETE
+2027-01-02T16:04:08+05:00 | TEST | tests/integration/scheduler/test_cancellation_paths.py | RED: cancel_process missing; both requested paths fail before implementation
+2027-01-02T16:04:19+05:00 | FILE | src/eelab/adapters/base.py | STARTED: define injected process-runner contract and atomic log writer
+2027-01-02T16:04:29+05:00 | FILE | src/eelab/adapters/base.py | COMPLETE
+2027-01-02T16:04:59+05:00 | FILE | src/eelab/daemon/scheduler/spawn.py | STARTED: create run-scoped Windows Job Objects and direct cancellation registry
+2027-01-02T16:06:13+05:00 | FILE | src/eelab/daemon/scheduler/spawn.py | COMPLETE
+2027-01-02T16:06:13+05:00 | TEST | native daemon Job Object cancellation and spawn contract | PASS
+2027-01-02T16:06:50+05:00 | FILE | src/eelab/daemon/state/db.py | STARTED: add explicit RUNNING-to-CANCELLED_REQUESTED database transition
+2027-01-02T16:07:03+05:00 | FILE | src/eelab/daemon/state/db.py | COMPLETE
+2027-01-02T16:07:22+05:00 | FILE | src/eelab/daemon/scheduler/scheduler.py | STARTED: route cancel requests to daemon jobs or warm-worker pipe and clean staging
+2027-01-02T16:07:59+05:00 | FILE | src/eelab/daemon/scheduler/scheduler.py | COMPLETE
+2027-01-02T16:07:59+05:00 | TEST | scheduler/database regression plus native cancellation selectors | PASS
+2027-01-02T16:08:49+05:00 | FILE | src/eelab/daemon/scheduler/spawn.py | STARTED: add managed warm-worker process lifecycle through the sole spawn path
+2027-01-02T16:09:37+05:00 | FILE | src/eelab/daemon/scheduler/spawn.py | COMPLETE
+2027-01-02T16:09:37+05:00 | TEST | native spawn and cancellation after persistent-process refactor | PASS
+2027-01-02T16:10:11+05:00 | FILE | src/eelab/daemon/workers/python_worker.py | STARTED: implement persistent stdio worker with child Job Object cancellation and reuse
+2027-01-02T16:11:23+05:00 | FILE | src/eelab/daemon/workers/python_worker.py | COMPLETE
+2027-01-02T16:11:23+05:00 | TEST | native Job Object and Python warm-worker cancel/reuse integration | PASS
+2027-01-02T16:14:09+05:00 | FILE | tests/integration/adapters/test_real_tool_execution.py | COMPLETE
+2027-01-02T16:14:09+05:00 | TEST | tests/integration/adapters/test_real_tool_execution.py | RED: executor constructors and real command paths not implemented
+2027-01-02T16:14:25+05:00 | FILE | src/eelab/adapters/base.py | STARTED: support preferred tool paths and daemon cancellation callbacks
+2027-01-02T16:14:37+05:00 | FILE | src/eelab/adapters/base.py | COMPLETE
+2027-01-02T16:14:47+05:00 | FILE | src/eelab/daemon/scheduler/spawn.py | STARTED: implement adapter-facing in-process cancellation callback
+2027-01-02T16:15:13+05:00 | FILE | src/eelab/daemon/scheduler/spawn.py | COMPLETE
+2027-01-02T16:15:13+05:00 | TEST | scheduler cancellation after adapter runner contract change | PASS
+2027-01-02T16:15:28+05:00 | FILE | src/eelab/adapters/ltspice/adapter.py | STARTED: replace placeholder with real batch execution and captured output
+2027-01-02T16:15:55+05:00 | FILE | src/eelab/adapters/ltspice/adapter.py | COMPLETE
+2027-01-02T16:15:55+05:00 | TEST | LTspice missing-tool behavior and adapter contract selectors | PASS
+2027-01-02T16:17:00+05:00 | FILE | src/eelab/adapters/kicad/adapter.py | STARTED: replace placeholder with real ERC, DRC, and netlist commands
+2027-01-02T16:18:10+05:00 | FILE | src/eelab/adapters/kicad/adapter.py | COMPLETE
+2027-01-02T16:18:20+05:00 | FILE | src/eelab/adapters/arduino/adapter.py | STARTED: replace compile placeholder with real arduino-cli execution
+2027-01-02T16:19:20+05:00 | FILE | src/eelab/adapters/arduino/adapter.py | COMPLETE
+2027-01-02T16:19:40+05:00 | TEST | real Arduino compile integration and adapter unit suite | PASS
+2027-01-02T16:20:00+05:00 | FILE | tests/e2e/test_real_eda_flow.py | STARTED: define real scheduler LTspice RAW-to-physics E2E acceptance
+2027-01-02T16:20:40+05:00 | FILE | tests/e2e/test_real_eda_flow.py | COMPLETE
+2027-01-02T16:20:40+05:00 | TEST | real scheduler E2E acceptance before RAW/physics executors | RED: real_eda module missing
+2027-01-02T16:21:00+05:00 | FILE | tests/fixtures/projects/rc_lowpass/.eelab.json | STARTED: add stable project fixture metadata
+2027-01-02T16:21:05+05:00 | FILE | tests/fixtures/projects/rc_lowpass/.eelab.json | COMPLETE
+2027-01-02T16:21:10+05:00 | FILE | tests/fixtures/projects/rc_lowpass/pipeline.toml | STARTED: declare sim, parse, and lint dependencies
+2027-01-02T16:21:20+05:00 | FILE | tests/fixtures/projects/rc_lowpass/pipeline.toml | COMPLETE
+2027-01-02T16:21:30+05:00 | FILE | tests/fixtures/projects/rc_lowpass/rc.asc | STARTED: add wired RC AC analysis schematic
+2027-01-02T16:21:45+05:00 | FILE | tests/fixtures/projects/rc_lowpass/rc.asc | COMPLETE
+2027-01-02T16:21:50+05:00 | FILE | tests/fixtures/projects/rc_lowpass/params.toml | STARTED: define simulation values and expected cutoff
+2027-01-02T16:22:00+05:00 | FILE | tests/fixtures/projects/rc_lowpass/params.toml | COMPLETE
+2027-01-02T16:23:00+05:00 | FILE | tests/integration/adapters/test_real_tool_execution.py | STARTED: require fingerprinted LTspice netlist output for physics stage
+2027-01-02T16:23:20+05:00 | FILE | tests/integration/adapters/test_real_tool_execution.py | COMPLETE
+2027-01-02T16:23:20+05:00 | TEST | LTspice sim plus netlist output | RED: adapter returns only RAW fingerprint target
+2027-01-02T16:23:20+05:00 | TEST | real LTspice RC RAW generation without netlist requirement | PASS
+2027-01-02T16:23:25+05:00 | FILE | tests/e2e/test_real_eda_flow.py | STARTED: request netlist output and keep stage fixture flow aligned
+2027-01-02T16:23:35+05:00 | FILE | tests/e2e/test_real_eda_flow.py | COMPLETE
+2027-01-02T16:23:40+05:00 | FILE | src/eelab/adapters/ltspice/adapter.py | STARTED: include actual netlist in sim outputs when requested
+2027-01-02T16:24:00+05:00 | FILE | src/eelab/adapters/ltspice/adapter.py | COMPLETE
+2027-01-02T16:24:20+05:00 | TEST | real LTspice RAW and fingerprinted netlist, missing-tool, adapter unit selectors | PASS
+2027-01-02T16:24:30+05:00 | FILE | tests/fixtures/projects/rc_lowpass/rc.kicad_pcb | STARTED: create a minimal valid KiCad DRC input fixture
+2027-01-02T16:25:00+05:00 | FILE | tests/fixtures/projects/rc_lowpass/rc.kicad_pcb | COMPLETE
+2027-01-02T16:25:30+05:00 | TEST | real KiCad ERC, DRC, and netlist integration | PASS
+2027-01-02T16:25:40+05:00 | FILE | pyproject.toml | STARTED: declare optional spicelib EDA dependency per proposal
+2027-01-02T16:26:00+05:00 | FILE | pyproject.toml | COMPLETE
+2027-01-02T16:26:30+05:00 | VERIFY | spicelib 1.6.6 optional EDA dependency install | PASS
+2027-01-02T16:26:40+05:00 | FILE | docs/LAYOUT.md | STARTED: document real EDA executor and integration fixture layout
+2027-01-02T16:26:50+05:00 | FILE | docs/LAYOUT.md | COMPLETE
+2027-01-02T16:27:00+05:00 | FILE | src/eelab/daemon/stages/real_eda.py | STARTED: implement spicelib RAW parse and physics lint executors
+2027-01-02T16:29:00+05:00 | FILE | src/eelab/daemon/stages/real_eda.py | COMPLETE
+2027-01-02T16:29:20+05:00 | TEST | real scheduler LTspice RAW → spicelib NPZ → physics lint | PASS
+2027-01-02T16:29:30+05:00 | FILE | tests/unit/launcher/test_ipc_client.py | STARTED: reproduce successful-stage badge state mismatch
+2027-01-02T16:29:40+05:00 | FILE | tests/unit/launcher/test_ipc_client.py | COMPLETE
+2027-01-02T16:29:45+05:00 | TEST | successful current stage produces fresh badge | RED: SUCCEEDED currently maps to unknown
+2027-01-02T16:29:50+05:00 | FILE | src/eelab/launcher/ipc/client.py | STARTED: map current successful daemon stage states to fresh
+2027-01-02T16:30:00+05:00 | FILE | src/eelab/launcher/ipc/client.py | COMPLETE
+2027-01-02T16:30:20+05:00 | TEST | launcher badge mapping and offline downgrade regressions | PASS
+2027-01-02T16:30:30+05:00 | FILE | tests/e2e/test_real_eda_flow.py | STARTED: assert waveform data, consistent verdict, and green fresh badge
+2027-01-02T16:31:00+05:00 | FILE | tests/e2e/test_real_eda_flow.py | COMPLETE
+2027-01-02T16:31:20+05:00 | TEST | actual LTspice → spicelib → consistent physics lint → fresh green badge | PASS
+2027-01-02T16:31:30+05:00 | FILE | tests/fixtures/projects/rc_lowpass/pipeline.toml | STARTED: set real netlist output and compact lint parameters
+2027-01-02T16:31:40+05:00 | FILE | tests/fixtures/projects/rc_lowpass/pipeline.toml | COMPLETE
+2027-01-02T16:31:45+05:00 | FILE | tests/e2e/test_real_eda_flow.py | STARTED: drive scheduler stage parameters from pipeline.toml
+2027-01-02T16:32:00+05:00 | FILE | tests/e2e/test_real_eda_flow.py | COMPLETE
+2027-01-02T16:32:10+05:00 | FILE | tests/fixtures/projects/rc_lowpass/pipeline.toml | STARTED: declare stage artifact paths consumed by E2E scheduler
+2027-01-02T16:32:20+05:00 | FILE | tests/fixtures/projects/rc_lowpass/pipeline.toml | COMPLETE
+2027-01-02T16:32:40+05:00 | TEST | E2E scheduler, real LTspice/KiCad/Arduino adapters and unit regressions | PASS
+2027-01-02T16:32:50+05:00 | FILE | tests/e2e/test_real_eda_flow.py | STARTED: require stable out/{stage} published artifacts
+2027-01-02T16:33:10+05:00 | FILE | tests/e2e/test_real_eda_flow.py | COMPLETE
+2027-01-02T16:33:10+05:00 | TEST | real scheduler stable output paths | RED: output_root API is missing
+2027-01-02T16:33:20+05:00 | FILE | src/eelab/daemon/scheduler/scheduler.py | STARTED: atomically publish successful generation outputs to project output root
+2027-01-02T16:34:00+05:00 | FILE | src/eelab/daemon/scheduler/scheduler.py | COMPLETE
+2027-01-02T16:34:20+05:00 | TEST | E2E stable output publishing and scheduler cancellation regressions | PASS
+2027-01-02T16:34:30+05:00 | FILE | docs/ARCHITECTURE.md | STARTED: document separate native and warm-worker cancellation paths
+2027-01-02T16:35:00+05:00 | FILE | docs/ARCHITECTURE.md | COMPLETE
+2027-01-02T16:35:10+05:00 | FILE | docs/LAYOUT.md | STARTED: include architecture documentation in the frozen layout
+2027-01-02T16:35:20+05:00 | FILE | docs/LAYOUT.md | COMPLETE
+2027-01-02T16:35:30+05:00 | TEST | tests/unit/physics coverage baseline | STARTED: measure current physics coverage before adding focused tests
+2027-01-02T16:36:00+05:00 | FILE | .pre-commit-config.yaml | STARTED: create owner-approved hook configuration
+2027-01-02T16:36:30+05:00 | FILE | .pre-commit-config.yaml | COMPLETE
+2027-01-02T16:36:40+05:00 | TEST | tests/unit/physics coverage baseline | BLOCKED: pytest-cov declared in dev extra but not installed
+2027-01-02T16:36:50+05:00 | VERIFY | validation tools | STARTED: install tools declared in dev extra only
+2027-01-02T16:37:20+05:00 | VERIFY | pytest-cov, mypy, ruff, pre-commit | COMPLETE: installed declared dev tools without installing PySide6
+2027-01-02T16:37:30+05:00 | TEST | tests/unit/physics coverage baseline | FAIL: 73.61%; uncovered cycle parser/analyzer, equation verifier, evaluator, and other branches
+2027-01-02T16:37:40+05:00 | FILE | tests/unit/physics/test_cycle.py | STARTED: cover offline SPICE parser and cycle analysis branches
+2027-01-02T16:38:10+05:00 | FILE | tests/unit/physics/test_cycle.py | NOT-DONE: deleted incomplete test file after correcting its AC magnitude expectation
+2027-01-02T16:38:20+05:00 | FILE | tests/unit/physics/test_cycle.py | STARTED: rewrite cycle parser and analysis coverage tests
+2027-01-02T16:39:00+05:00 | FILE | tests/unit/physics/test_cycle.py | COMPLETE
+2027-01-02T16:39:10+05:00 | TEST | cycle parser and analysis unit coverage | PASS: 11 tests, 98.19% cycle module coverage
+2027-01-02T16:39:20+05:00 | TEST | tests/unit/physics aggregate coverage | STARTED: recalculate progress toward 90% physics target
+2027-01-02T16:40:00+05:00 | TEST | tests/unit/physics aggregate coverage | PASS: 82.30%; cycle modules raised from 36% and 16% to 98% and 99%
+2027-01-02T16:40:10+05:00 | FILE | tests/unit/physics/test_equation_verify.py | STARTED: cover equation verification and atomic metadata rewriting in temp files
+2027-01-02T16:41:00+05:00 | FILE | tests/unit/physics/test_equation_verify.py | COMPLETE
+2027-01-02T16:41:10+05:00 | TEST | equation verification coverage with file-path selector | FAIL: selector did not identify imported module; tests passed but no coverage data
+2027-01-02T16:41:20+05:00 | TEST | equation verification coverage with dotted module selector | PASS: 5 tests, 90.48% module coverage
+2027-01-02T16:41:30+05:00 | TEST | tests/unit/physics aggregate coverage | STARTED: recalculate progress after equation verifier tests
+2027-01-02T16:42:00+05:00 | TEST | tests/unit/physics aggregate coverage | PASS: 87.43%
+2027-01-02T16:42:10+05:00 | FILE | tests/unit/physics/test_evaluator_edges.py | STARTED: exercise evaluator functions, AST guards, and input validation
+2027-01-02T16:43:00+05:00 | FILE | tests/unit/physics/test_evaluator_edges.py | NOT-DONE: deleted incomplete test file to add justification for runtime type guard input
+2027-01-02T16:43:10+05:00 | FILE | tests/unit/physics/test_evaluator_edges.py | STARTED: rewrite evaluator edge coverage with justified invalid-type test
+2027-01-02T16:44:00+05:00 | FILE | tests/unit/physics/test_evaluator_edges.py | COMPLETE
+2027-01-02T16:44:10+05:00 | TEST | evaluator edge coverage | PASS: 5 tests, 95.33% evaluator module coverage
+2027-01-02T16:44:20+05:00 | TEST | tests/unit/physics aggregate coverage | STARTED: verify 90% physics target
+2027-01-02T16:46:00+05:00 | TEST | tests/unit/physics aggregate coverage | PASS: 91.74%; exceeds user-updated 85% target
+2027-01-02T16:46:10+05:00 | VERIFY | pre-commit hook installation | STARTED: install repository and commit-msg hooks
+2027-01-02T16:46:30+05:00 | VERIFY | pre-commit hook installation | COMPLETE
+2027-01-02T16:46:40+05:00 | VERIFY | pre-commit run --all-files | STARTED

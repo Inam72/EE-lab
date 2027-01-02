@@ -5,9 +5,22 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "eelab"
 version = "0.1.0"
-description = "EE Lab engineering workflow operating layer daemon core (stdlib-only)"
-requires-python = ">=3.12"
-dependencies = []
+description = "EE Lab engineering workflow operating layer"
+requires-python = ">=3.13"
+dependencies = ["PySide6>=6.12.1,<7"]
+
+[project.optional-dependencies]
+dev = [
+    "coverage>=7.6",
+    "mypy>=1.15",
+    "pre-commit>=4.0",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.9",
+]
+eda = [
+    "spicelib>=1.6.6,<2",
+]
 
 [project.scripts]
 eelabd = "eelab.daemon.__main__:main"
@@ -19,10 +32,18 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
 addopts = "-q"
 
+[tool.coverage.run]
+source = ["eelab"]
+
+[tool.coverage.report]
+fail_under = 75
+show_missing = true
+
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.13"
 mypy_path = "src"
 strict = true
 warn_unused_ignores = true
@@ -34,7 +55,7 @@ no_implicit_optional = true
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py313"
 src = ["src", "tests"]
 
 [tool.ruff.lint]

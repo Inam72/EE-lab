@@ -185,6 +185,31 @@ class DaemonDB:
             self._conn.commit()
             return run_id
 
+    def request_run_cancel(self, run_id: int, project_id: str, stage_name: str) -> bool:
+        """Mark the active run and its stage status as cancellation-requested."""
+        now = _utc_now()
+        with self._lock:
+            cur = self._conn.execute(
+                """
+                UPDATE runs
+                SET state = 'CANCELLED_REQUESTED'
+                WHERE run_id = ? AND project_id = ? AND stage_name = ? AND state = 'RUNNING'
+                """,
+                (run_id, project_id, stage_name),
+            )
+            if cur.rowcount != 1:
+                return False
+            self._conn.execute(
+                """
+                UPDATE stage_status
+                SET state = 'CANCELLED_REQUESTED', updated_at = ?
+                WHERE project_id = ? AND stage_name = ? AND last_run_id = ?
+                """,
+                (now, project_id, stage_name, run_id),
+            )
+            self._conn.commit()
+            return True
+
     def finish_run(
         self,
         run_id: int,

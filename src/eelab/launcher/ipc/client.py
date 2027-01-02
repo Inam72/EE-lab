@@ -23,6 +23,9 @@ from eelab.launcher.contracts import BadgeState, BadgeUpdate, IpcMessage, IpcTra
 logger = logging.getLogger(__name__)
 
 _VALID_BADGE_STATES: frozenset[str] = frozenset({"fresh", "stale", "failed", "never", "unknown"})
+_SUCCESSFUL_STAGE_STATES: frozenset[str] = frozenset(
+    {"succeeded", "complete", "passed", "pass"}
+)
 
 
 def pipe_name_for_user(username: str | None = None) -> str:
@@ -110,6 +113,8 @@ class DaemonIpcClient:
         is_stale = bool(event.get("stale", False))
         if is_stale:
             state: BadgeState = "stale"
+        elif raw_state in _SUCCESSFUL_STAGE_STATES:
+            state = "fresh"
         elif raw_state in _VALID_BADGE_STATES:
             state = raw_state  # type: ignore[assignment]  # validated against _VALID_BADGE_STATES
         else:
